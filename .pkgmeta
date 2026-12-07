@@ -1,0 +1,9 @@
+package-as: CodexOfBattle
+
+# Everything below stays in the repository but is left out of the addon zip.
+ignore:
+  - assets
+  - docs
+  - tools
+  - README.md
+  - SOURCES.md

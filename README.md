@@ -44,7 +44,8 @@ Download the latest release zip and extract the `CodexOfBattle` folder into
 
 | Path | What |
 |---|---|
-| `CodexOfBattle/` | The addon itself (this is what goes into `Interface\AddOns`) |
+| `CodexOfBattle.toc`, `*.lua`, `Data/`, `Media/` | The addon itself (packaged as the `CodexOfBattle` folder for `Interface\AddOns`) |
+| `.pkgmeta` | CurseForge packaging: what is left out of the addon zip |
 | `tools/deploy.ps1` | Copies the addon into a local game install for testing |
 | `tools/package.ps1` | Builds `dist/CodexOfBattle-<version>.zip` from the version in the `.toc` |
 | `assets/` | Logos |

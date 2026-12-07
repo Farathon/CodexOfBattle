@@ -1,7 +1,7 @@
 # Data sources
 
 Registry of the external sources Codex of Battle's data is built from, and the procedure for keeping
-the addon in sync with them. Every piece of guide data in `CodexOfBattle/Data/` must trace back to a source listed here.
+the addon in sync with them. Every piece of guide data in `Data/` must trace back to a source listed here.
 
 ## Sources
 
@@ -34,7 +34,7 @@ For now the check is manual: once a week the user asks Claude to verify the data
    with `python tools/snapshot.py`, so they always show exactly what the addon ships.
    Compare: items per slot and their rank (BiS / Great / Good / …), drop sources, gear sets, enchants, notes/tips, phases.
 3. **No changes** → only update "Guide last updated" / "Last checked" in the table and add a log entry. Addon stays as is.
-4. **Changes found** → update `CodexOfBattle/Data/` (new items into `Items.lua`, rankings into the spec files,
+4. **Changes found** → update `Data/` (new items into `Items.lua`, rankings into the spec files,
    the `source = "..."` line and header comment of the phase), cross-check drop locations with ForeverDungeonJournal,
    run `tools/deploy.ps1`, refresh the snapshots (`tools/snapshot.py`), update the table, add a log entry, and propose a version bump
    (`## Version:` in the `.toc`) + release.
