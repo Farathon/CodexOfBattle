@@ -10,16 +10,20 @@ The knowledge inside is compiled from well-known, trusted community sources such
 
 ## Features
 
+### Two sources, one click
+Click the source logo in the header to switch between the **Wowhead** and **Icy Veins** guides. The guides are built differently, and the codex shows each one as it is written: its own ranks, category tags (Balanced, Threat, Hit, Block Value…), gear sets and enchants.
+
 ### Browse by gear slot
-Pick a slot (Head, Shoulders, Two-Hand, Shield…) and see every recommended item ranked: **BiS**, **Great**, **Good**, **Option** and **Situational**. Each item shows exactly where it comes from: boss and dungeon, quest, vendor, reputation, crafting, PvP rank or world drop.
+Pick a slot (Head, Shoulders, Two-Hand, Shield…) and see every recommended item ranked the way the guide ranks it: **BiS**, **Great**, **Good**, **Option** on Wowhead; **BiS**, **Affordable BiS**, **Budget** with category tags on Icy Veins. Each item shows exactly where it comes from: boss and dungeon, quest, vendor, reputation, crafting, PvP rank or world drop.
 
 ### Browse by activity
 Heading into Blackrock Depths, Stratholme or Alterac Valley? Pick the dungeon or activity and instantly see which of your BiS items come from there.
 
 ### Gear sets
-Complete, ready-to-follow loadouts, side by side:
-- **Protection:** Balanced, Offensive, Defensive and Budget.
-- **Arms and Fury:** Pre-raid BiS.
+Complete, ready-to-follow loadouts, side by side, with each set's enchants where the guide lists them:
+- **Protection (Wowhead):** Balanced, Offensive, Defensive and Budget.
+- **Protection (Icy Veins):** Balanced, Threat and Survivability, each in a Pre-raid and an Affordable version.
+- **Arms and Fury:** Pre-raid BiS (plus Affordable on Icy Veins).
 
 ### Three specs, one click
 Click the spec icon in the top-left corner to switch between **Protection**, **Arms** and **Fury**.
@@ -51,6 +55,7 @@ There is no combat processing and no background scanning. Item data is loaded on
 | `/codex` or `/cob` | Open or close the codex |
 | `/codex here` | Show your BiS items from the current dungeon |
 | `/codex prot` / `arms` / `fury` | Switch spec |
+| `/codex wowhead` / `icyveins` | Switch the guide source (`/codex source` cycles) |
 | `/codex notify` | Toggle the dungeon entry hint |
 | `/codex tooltip` | Toggle BiS lines on item tooltips |
 | `/codex reset` | Reset the window position |
@@ -74,7 +79,7 @@ You can also open the codex from the **addon compartment** (minimap addon button
 
 ## Sources & credits
 
-All gear rankings and recommendations come from the warrior community's well-known guides, primarily **Wowhead** (WoW Forever warrior BiS guides) and **Icy Veins**. Huge thanks to their authors for their work. Codex of Battle simply brings that knowledge into the game.
+All gear rankings and recommendations come from the warrior community's well-known guides: **Wowhead** (WoW Forever warrior BiS guides) and **Icy Veins** (WoW Forever warrior gear guides by Abide). You choose which one the codex shows. Huge thanks to their authors for their work. Codex of Battle simply brings that knowledge into the game.
 
 *Codex of Battle is a fan-made addon and is not affiliated with or endorsed by Wowhead, Icy Veins or Blizzard Entertainment.*
 

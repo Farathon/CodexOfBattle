@@ -79,19 +79,41 @@ function ns.SlotIcon(key)
     return s.icon
 end
 
--- Rank tiers, in the order the guide uses them. top = counts as "BiS" for highlights.
+-- Rank tiers shared by all guides (each guide uses the subset that matches its own wording;
+-- a slot entry can override the text with `label`). top = counts as "BiS" for highlights.
 ns.RANKS = {
     bis    = { label = "BiS",           color = { 1.00, 0.50, 0.00 }, order = 1, top = true },
     obis   = { label = "Offensive BiS", color = { 1.00, 0.33, 0.27 }, order = 2, top = true },
-    great  = { label = "Great",         color = { 0.72, 0.38, 1.00 }, order = 3 },
-    good   = { label = "Good",          color = { 0.25, 0.60, 1.00 }, order = 4 },
-    option = { label = "Option",        color = { 0.62, 0.62, 0.62 }, order = 5 },
-    situ   = { label = "Situational",   color = { 0.20, 0.95, 0.35 }, order = 6 },
-    set    = { label = "Set pick",      color = { 0.45, 0.85, 0.95 }, order = 7 },
+    abis   = { label = "Affordable BiS", color = { 0.95, 0.80, 0.25 }, order = 3, top = true },
+    great  = { label = "Great",         color = { 0.72, 0.38, 1.00 }, order = 4 },
+    good   = { label = "Good",          color = { 0.25, 0.60, 1.00 }, order = 5 },
+    alt    = { label = "Alternative",   color = { 0.55, 0.70, 0.85 }, order = 6 },
+    budget = { label = "Budget",        color = { 0.50, 0.85, 0.60 }, order = 7 },
+    option = { label = "Option",        color = { 0.62, 0.62, 0.62 }, order = 8 },
+    situ   = { label = "Situational",   color = { 0.20, 0.95, 0.35 }, order = 9 },
+    set    = { label = "Set pick",      color = { 0.45, 0.85, 0.95 }, order = 10 },
 }
+
+---------------------------------------------------------------------------
+-- Sources of truth. Each spec can have one guide per source (Data/<Source>/Warrior<Spec>.lua);
+-- the header logo switches between them. The first source is the default.
+---------------------------------------------------------------------------
+local MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
+ns.SOURCES = {
+    { key = "wowhead",  name = "Wowhead",   short = "WH", logo = MEDIA .. "wowhead",  color = { 0.93, 0.22, 0.18 },
+      url = "wowhead.com/forever" },
+    { key = "icyveins", name = "Icy Veins", short = "IV", logo = MEDIA .. "icyveins", color = { 0.35, 0.62, 0.95 },
+      url = "icy-veins.com/wow-forever" },
+}
+ns.SOURCE_BY_KEY = {}
+for _, s in ipairs(ns.SOURCES) do ns.SOURCE_BY_KEY[s.key] = s end
 
 function ns.RankLabel(rec)
     return rec.label or (ns.RANKS[rec.rank] and ns.RANKS[rec.rank].label) or "?"
+end
+
+function ns.RankOrder(rank)
+    return ns.RANKS[rank] and ns.RANKS[rank].order or 99
 end
 
 function ns.RankColor(rank)
@@ -199,9 +221,10 @@ ns.specs = {}
 
 ns.ITEMS = {} -- shared item catalog, filled by Data/Items.lua
 
+-- Spec metadata (name, icon, slot labels) lives in Data/Specs.lua; guides are attached per source.
 function ns:RegisterSpec(spec)
+    spec.guides = spec.guides or {}
     tinsert(self.specs, spec)
-    for _, phase in ipairs(spec.phases) do phase.spec = spec end
     if not self.spec then self.spec = spec end
 end
 
@@ -209,6 +232,17 @@ function ns:GetSpec(key)
     for _, spec in ipairs(self.specs) do
         if spec.key == key then return spec end
     end
+end
+
+-- guide = { phases = { ... }, author = "...", url = "..." }; one per (spec, source).
+function ns:AddGuide(specKey, sourceKey, guide)
+    local spec = self:GetSpec(specKey)
+    if not spec or not ns.SOURCE_BY_KEY[sourceKey] then return end
+    guide.spec, guide.source = spec, sourceKey
+    for _, phase in ipairs(guide.phases) do
+        phase.spec, phase.guide = spec, guide
+    end
+    spec.guides[sourceKey] = guide
 end
 
 -- Selected spec is remembered in the saved variables.
@@ -219,9 +253,37 @@ function ns:SetSpec(key)
     self.db.spec = key
 end
 
-function ns:GetPhases(spec)
+-- Selected source key (saved); falls back to the first source.
+function ns:GetSourceKey()
+    local key = self.db and self.db.source
+    if key and ns.SOURCE_BY_KEY[key] then return key end
+    return ns.SOURCES[1].key
+end
+
+function ns:SetSource(key)
+    if ns.SOURCE_BY_KEY[key] then self.db.source = key end
+end
+
+-- Guide shown for a spec: the selected source's, or the first source that has one.
+function ns:GetGuide(spec)
     spec = spec or self.spec
-    return spec and spec.phases or {}
+    if not spec then return nil end
+    local g = spec.guides[self:GetSourceKey()]
+    if g then return g end
+    for _, s in ipairs(ns.SOURCES) do
+        if spec.guides[s.key] then return spec.guides[s.key] end
+    end
+end
+
+-- Source actually shown for a spec (differs from the selection when that source has no guide).
+function ns:GetSource(spec)
+    local g = self:GetGuide(spec)
+    return g and ns.SOURCE_BY_KEY[g.source] or ns.SOURCE_BY_KEY[self:GetSourceKey()]
+end
+
+function ns:GetPhases(spec)
+    local g = self:GetGuide(spec)
+    return g and g.phases or {}
 end
 
 -- Each spec remembers its own phase; default is the newest one.
@@ -284,7 +346,7 @@ function ns:GetIndex(phase)
         end
     end
 
-    local idx = { byItem = {}, byAct = {}, bySlot = {} }
+    local idx = { byItem = {}, byAct = {}, bySlot = {}, swap = swap }
     for slotIndex, slot in ipairs(ns.SLOT_ORDER) do
         local list = {}
         idx.bySlot[slot] = list
@@ -295,7 +357,7 @@ function ns:GetIndex(phase)
                 -- other faction's item without a twin: skip it
             else
             local rec = {
-                id = id, rank = e[2], label = e.label, note = e.note or it.note, side = it.side,
+                id = id, rank = e[2], label = e.label, tags = e.tags, note = e.note or it.note, side = it.side,
                 slot = slot, slotIndex = slotIndex, pos = pos,
                 name = it.name or ("item:" .. id), src = it.src, sets = setsOf[id],
             }
@@ -313,7 +375,7 @@ function ns:GetIndex(phase)
         tsort(list, function(a, b)
             local ta, tb = IsTop(a), IsTop(b)
             if ta ~= tb then return ta end
-            local ra, rb = ns.RANKS[a.rank].order, ns.RANKS[b.rank].order
+            local ra, rb = ns.RankOrder(a.rank), ns.RankOrder(b.rank)
             if ra ~= rb then return ra < rb end
             if a.slotIndex ~= b.slotIndex then return a.slotIndex < b.slotIndex end
             return a.pos < b.pos
@@ -486,7 +548,8 @@ end
 ---------------------------------------------------------------------------
 -- Boot
 ---------------------------------------------------------------------------
-local DEFAULTS = { tab = "slot", slot = "HEAD", set = "balanced", notify = true, tooltip = true, topOnly = false }
+local DEFAULTS = { tab = "slot", slot = "HEAD", set = "balanced", notify = true, tooltip = true, topOnly = false,
+    source = "wowhead" }
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
@@ -558,6 +621,20 @@ SlashCmdList.CODEXOFBATTLE = function(msg)
         end
         print(ns.PREFIX .. " spec: " .. ns.spec.name)
         if ns.UI.frame and ns.UI.frame:IsShown() then ns.UI:Refresh(true) end
+    elseif msg == "source" or msg == "wowhead" or msg == "wh" or msg == "icyveins" or msg == "iv" or msg == "icy" then
+        local want = (msg == "wowhead" or msg == "wh") and "wowhead" or (msg ~= "source" and "icyveins") or nil
+        if not want then -- cycle
+            local cur = ns:GetSourceKey()
+            for i, s in ipairs(ns.SOURCES) do
+                if s.key == cur then want = ns.SOURCES[i % #ns.SOURCES + 1].key break end
+            end
+        end
+        ns:SetSource(want)
+        local shown = ns:GetSource()
+        local msgOut = ns.PREFIX .. " source: " .. ns.SOURCE_BY_KEY[want].name
+        if shown.key ~= want then msgOut = msgOut .. " (no " .. ns.spec.name .. " guide - showing " .. shown.name .. ")" end
+        print(msgOut)
+        if ns.UI.frame and ns.UI.frame:IsShown() then ns.UI:Refresh(true) end
     elseif msg == "reset" then
         ns.db.pos = nil
         if ns.UI.frame then ns.UI:RestorePosition() end
@@ -567,6 +644,7 @@ SlashCmdList.CODEXOFBATTLE = function(msg)
         print("  /codex (or /cob) - open or close the window")
         print("  /codex here - show what drops for you in the current dungeon")
         print("  /codex prot | arms | fury - switch spec (or click the spec icon in the window)")
+        print("  /codex wowhead | icyveins - switch the guide source (or click the source logo; /codex source cycles)")
         print("  /codex notify - dungeon entry hint in chat (" .. OnOff(ns.db.notify) .. ")")
         print("  /codex tooltip - BiS lines on item tooltips (" .. OnOff(ns.db.tooltip) .. ")")
         print("  /codex reset - reset the window position")

@@ -9,9 +9,10 @@ Open the codex and see what you should be wearing, where it drops, and whether y
 
 ## Features
 
-- **By slot:** every recommended item per gear slot, ranked BiS / Great / Good / Option / Situational, with its exact source (boss and dungeon, quest, vendor, reputation, crafting, PvP rank, world drop).
+- **Two sources of truth:** switch between the **Wowhead** and **Icy Veins** guides with the logo in the window header. Each guide is shown the way it is written: its own ranks, category tags, gear sets and enchants.
+- **By slot:** every recommended item per gear slot, ranked as the guide ranks it (BiS / Great / Good / … on Wowhead, BiS / Affordable BiS / Budget plus tags like *Balanced* or *Hit* on Icy Veins), with its exact source (boss and dungeon, quest, vendor, reputation, crafting, PvP rank, world drop).
 - **By activity:** pick a dungeon or activity and see which of your BiS items come from there.
-- **Gear sets:** complete loadouts side by side (Protection: Balanced, Offensive, Defensive, Budget; Arms and Fury: Pre-raid BiS).
+- **Gear sets:** complete loadouts side by side, with each set's own enchants where the guide lists them (Wowhead Protection: Balanced, Offensive, Defensive, Budget; Icy Veins Protection: Balanced, Threat, Survivability, each also in an Affordable version; Arms and Fury: Pre-raid BiS, plus Affordable on Icy Veins).
 - **Knows what you own:** items are marked Equipped, In bags or In bank; the header shows your current item, recommended enchants and tips.
 - **Faction-aware:** Horde/Alliance counterparts are swapped automatically, items your faction can't get are hidden.
 - **Tooltips:** hover any item to see whether it's BiS for your warrior, for which spec and set.
@@ -25,6 +26,7 @@ Open the codex and see what you should be wearing, where it drops, and whether y
 | `/codex` or `/cob` | Open or close the codex |
 | `/codex here` | Show your BiS items from the current dungeon |
 | `/codex prot` / `arms` / `fury` | Switch spec |
+| `/codex wowhead` / `icyveins` | Switch the guide source (`/codex source` cycles) |
 | `/codex notify` | Toggle the dungeon entry hint |
 | `/codex tooltip` | Toggle BiS lines on item tooltips |
 | `/codex reset` | Reset the window position |
@@ -56,7 +58,7 @@ Download the latest release zip and extract the `CodexOfBattle` folder into
 
 ## Sources & credits
 
-Gear rankings and recommendations come from the warrior community's well-known guides, primarily **Wowhead** (WoW Forever warrior BiS guides) and **Icy Veins**. Thanks to their authors; Codex of Battle simply brings that knowledge into the game.
+Gear rankings and recommendations come from the warrior community's well-known guides: **Wowhead** (WoW Forever warrior BiS guides by Riyani and others) and **Icy Veins** (WoW Forever warrior gear guides by Abide). You pick which one the codex shows. Thanks to their authors; Codex of Battle simply brings that knowledge into the game.
 
 *Codex of Battle is a fan-made addon and is not affiliated with or endorsed by Wowhead, Icy Veins or Blizzard Entertainment.*
 

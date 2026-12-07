@@ -8,6 +8,15 @@
 --   2. Copy the phase block below, give it a new key/name, change the slot lists and sets,
 --      and append it to `phases` at the bottom.
 --   The newest phase (last in the list) is shown by default; older ones stay selectable.
+--   Use the same phase key (p1, t1, ...) in every source's file so switching source keeps the phase.
+--
+-- PHASE FIELDS (all optional except slots; each source fills in what its guide has):
+--   slots    = { SLOT = { { itemId, rank, label = "...", tags = "...", note = "...", horde/alliance = twinId }, ... } }
+--              rank = a key of ns.RANKS (Core.lua); label overrides the rank text; tags = the guide's own categories.
+--   tips     = { SLOT = "short note" }            enchants = { SLOT = { { "label", "enchant" }, ... } }
+--   sets     = { { key, name, short, color, icon, desc, items = { SLOT = id or { id, id } },
+--                  enchants = { SLOT = "enchant" } }, ... }      caps = "one line"   source = "footer credit"
+--   Set items use the base id of a twin entry (the one listed first in `slots`); the faction swap applies.
 local _, ns = ...
 
 ---------------------------------------------------------------------------
@@ -148,12 +157,8 @@ local phase1 = {
     },
 }
 
-ns:RegisterSpec({
-    key = "WARRIOR_PROTECTION",
-    class = "WARRIOR",
-    name = "Protection Warrior",
-    short = "Prot",
-    slotLabels = { MAINHAND = "One-Hand", OFFHAND = "Shield" },
-    icon = "Interface\\Icons\\INV_Shield_06",
+ns:AddGuide("WARRIOR_PROTECTION", "wowhead", {
+    author = "Riyani",
+    url = "https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear",
     phases = { phase1 },
 })

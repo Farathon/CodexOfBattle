@@ -41,5 +41,10 @@ Game AddOns folder: `E:\World of Warcraft Forever\World of Warcraft\_forever_\In
 
 - No Lua interpreter on this machine; sanity-check syntax with a Python bracket/`end` balance script.
 - Write patch scripts to files rather than heredocs (heredocs once mangled backslashes).
-- Data structure: `Data/Items.lua` = shared item catalog; `Data/Warrior<Spec>.lua` = phases
-  (instructions at the top of `WarriorProtection.lua`).
+- Data structure: `Data/Items.lua` = shared item catalog (each item once, with its drop source);
+  `Data/Specs.lua` = spec metadata; `Data/<Source>/Warrior<Spec>.lua` = one guide per source and spec
+  (`ns:AddGuide(spec, source, { phases })`), field reference at the top of `Data/Wowhead/WarriorProtection.lua`.
+  Sources are registered in `ns.SOURCES` (Core.lua) with a logo from `Media/` (64x64 TGA).
+- Each guide keeps its own wording: ranks from `ns.RANKS`, optional `label`/`tags`/`note` per entry, sets with
+  their own `enchants`. Don't force one source's structure onto another.
+- Icy Veins blocks automated fetches (HTTP 403); read its pages in the built-in browser and extract from the DOM.

@@ -1,5 +1,5 @@
 -- Shared item catalog for all Warrior specs: id -> name + where it comes from.
--- Sources follow the Wowhead Forever BiS guides; dungeon/boss mapping cross-checked against
+-- Sources follow the Wowhead and Icy Veins Forever BiS guides; dungeon/boss mapping cross-checked against
 -- the DungeonJournal loot tables. Add each item ONCE here, then reference its id from a spec file.
 --
 -- Faction-only items carry side = "Alliance"/"Horde". In a spec list give the entry a twin
@@ -245,3 +245,49 @@ I(12651,  "Blackcrow",                       S.Drop("Lower Blackrock Spire", "Sh
 I(280083, "Truesight Rifle",                 S.Drop("Blackmaw Hold", "Sabella No-Eyes"))
 I(16996,  "Gorewood Bow",                    S.Quest("The Scarlet Oracle, Demetria", "Open World", "Eastern Plaguelands"))
 I(2100,   "Precisely Calibrated Boomstick",  S.BoE("World BoE - Auction House"))
+
+---------------------------------------------------------------------------
+-- Added with the Icy Veins guides (drop sources cross-checked with DungeonJournal)
+---------------------------------------------------------------------------
+-- Armor
+I(11746,  "Golem Skull Helm",                S.Drop("Blackrock Depths", "Magmus"))
+I(13166,  "Slamshot Shoulders",              S.Drop("Lower Blackrock Spire", "Highlord Omokk"))
+I(16733,  "Spaulders of Valor",              S.Drop("Upper Blackrock Spire", "Warchief Rend Blackhand"))
+I(12082,  "Wyrmhide Spaulders",              S.Quest("A Taste of Flame", "Blackrock Depths", "kill Bael'Gar and capture his essence"))
+I(18495,  "Redoubt Cloak",                   S.Drop("Dire Maul: North", "Gordok Tribute (Mizzle the Crafty)"))
+I(10845,  "Warrior's Embrace",               S.Drop("Sunken Temple", "Avatar of Hakkar"))
+I(18503,  "Kromcrush's Chestplate",          S.Drop("Dire Maul: North", "Captain Kromcrush"))
+I(13951,  "Vigorsteel Vambraces",            S.Drop("Scholomance", "Darkmaster Gandling"))
+I(226863, "Bracers of Heroism",              S.T05("Part 1: wrists"))
+I(16735,  "Bracers of Valor",                S.Drop("Lower Blackrock Spire", "Quartermaster Zigris", "BoE - also trash and the AH"))
+I(14525,  "Boneclenched Gauntlets",          S.Drop("Scholomance", "Ras Frostwhisper"))
+I(16737,  "Gauntlets of Valor",              S.Drop("Stratholme: Undead", "Ramstein the Gorger", "BoE - also on the AH"))
+I(13963,  "Voone's Vice Grips",              S.Quest("Maxwell's Mission / Warlord's Command", "Lower Blackrock Spire"))
+I(13957,  "Gargoyle Slashers",               S.Drop("Scholomance", "Kirtonos the Herald"))
+I(16736,  "Belt of Valor",                   S.Trash("Stratholme: Undead", "BoE - also on the AH"))
+I(19044,  "Might of the Timbermaw",          S.Craft("Leatherworking"))
+I(226864, "Belt of Heroism",                 S.T05("Part 2: belt & gloves (DPS version)"))
+I(14554,  "Cloudkeeper Legplates",           S.BoE("World BoE - Auction House"))
+I(18690,  "Wraithplate Leggings",            S.Drop("Scholomance", "Jandice Barov"))
+I(12935,  "Warmaster Legguards",             S.Drop("Upper Blackrock Spire", "Warchief Rend Blackhand"))
+I(16732,  "Legplates of Valor",              S.Drop("Stratholme: Undead", "Baron Rivendare"))
+I(13381,  "Master Cannoneer Boots",          S.Drop("Stratholme: Living", "Cannon Master Willey"))
+I(16734,  "Boots of Valor",                  S.Drop("Scholomance", "Kirtonos the Herald"))
+I(11787,  "Shalehusk Boots",                 S.Drop("Blackrock Depths", "Panzor the Invincible (rare spawn)"))
+-- Jewelry & trinkets
+I(13177,  "Talisman of Evasion",             S.Drop("Lower Blackrock Spire", "War Master Voone"))
+I(272409, "Ring of Awareness",               S.Reals(75))
+I(11669,  "Naglering",                       S.Drop("Blackrock Depths", "Golem Lord Argelmach"))
+I(18500,  "Tarnished Elven Ring",            S.Drop("Dire Maul: North", "Gordok Tribute (Mizzle the Crafty)"))
+I(270275, "Cleansed Vilebranch Medallion",   S.Quest("Saving Sharpbeak", "Open World", "The Hinterlands"), ALLY)
+I(19120,  "Rune of the Guard Captain",       S.Quest("Job Opening: Guard Captain of Revantusk Village", "Open World", "The Hinterlands"), HORDE)
+I(18370,  "Vigilance Charm",                 S.Drop("Dire Maul: West", "Immol'thar"))
+I(280032, "Bolt's Charged Eyeball",          S.Drop("Shaper's Terrace", "Bolt (also Vitrix)"))
+-- Weapons & shields
+I(12798,  "Annihilator",                     S.Craft("Blacksmithing"))
+I(18376,  "Timeworn Mace",                   S.Drop("Dire Maul: West", "Prince Tortheldrin"))
+I(13368,  "Bonescraper",                     S.Drop("Stratholme: Undead", "Baron Rivendare"))
+I(12784,  "Arcanite Reaper",                 S.Craft("Blacksmithing"))
+I(1168,   "Skullflame Shield",               S.BoE("World BoE - Auction House"))
+I(13375,  "Crest of Retribution",            S.Drop("Stratholme: Undead", "Ramstein the Gorger"))
+I(18738,  "Carapace Spine Crossbow",         S.Drop("Stratholme: Undead", "Nerub'enkan"))

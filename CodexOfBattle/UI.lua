@@ -161,8 +161,10 @@ local function RowTooltip(row)
     local r, g, b = ns.RankColor(rec.rank)
     GameTooltip:AddLine(" ")
     GameTooltip:AddDoubleLine(ns.spec.name .. " - " .. ns.SlotLabel(rec.slot), ns.RankLabel(rec), 1, 0.8, 0.33, r, g, b)
+    if rec.tags then GameTooltip:AddLine(ns:GetSource().name .. " tags: " .. rec.tags, 0.75, 0.75, 0.75, true) end
     GameTooltip:AddLine(ns.SourceText(rec.src), 1, 1, 1, true)
     if rec.note then GameTooltip:AddLine(rec.note, 0.8, 0.8, 0.8, true) end
+    if row.enchant then GameTooltip:AddLine("Enchant: " .. row.enchant, 0.6, 0.85, 1, true) end
     if rec.sets then GameTooltip:AddLine("In gear sets: " .. ns.SetNames(rec), 1, 1, 1, true) end
     if rec.side then GameTooltip:AddLine(rec.side .. " only", 1, 0.45, 0.45) end
     GameTooltip:AddLine("Shift-click: link in chat  -  Ctrl-click: try on", 0.5, 0.5, 0.5)
@@ -232,8 +234,10 @@ local function ItemRow(parent, scroll)
     return r
 end
 
-local function FillRow(r, rec, line, showSets)
+-- right = text for the lower-right corner (set chips, or the set's enchant); enchant = tooltip line.
+local function FillRow(r, rec, line, right, enchant)
     r.rec = rec
+    r.enchant = enchant
     local name, _, quality, _, _, _, _, _, _, icon = ns.GetItemInfo(rec.id)
     icon = icon or ns.GetItemIcon(rec.id) or QUESTION
     if not name then ns.RequestItem(rec.id) end
@@ -241,7 +245,9 @@ local function FillRow(r, rec, line, showSets)
 
     r.icon:SetTexture(icon)
     r.iconFrame:SetBackdropBorderColor(qr, qg, qb, 0.9)
-    r.name:SetText(name or rec.name)
+    local text = name or rec.name
+    if rec.tags then text = text .. "  " .. Color(C.dim, rec.tags) end
+    r.name:SetText(text)
     r.name:SetTextColor(qr, qg, qb)
     r.src:SetText(line or "")
 
@@ -252,7 +258,7 @@ local function FillRow(r, rec, line, showSets)
     r.rank:SetBackdropColor(cr * 0.22, cg * 0.22, cb * 0.22, 0.9)
     r.rank:SetBackdropBorderColor(cr, cg, cb, 0.75)
 
-    r.sets:SetText(showSets and ns.SetNames(rec, true) or "")
+    r.sets:SetText(right or "")
 
     local state = ns.OwnedState(rec.id)
     r.check:SetShown(state == "equipped")
@@ -330,41 +336,65 @@ function UI:Create()
     head:SetHeight(52)
     Flat(head, C.header, C.soft)
 
-    -- Spec icon: click to pick Protection / Arms / Fury
-    local iconBorder = CreateFrame("Button", nil, head, "BackdropTemplate")
-    iconBorder:SetSize(38, 38)
-    iconBorder:SetPoint("LEFT", 9, 0)
-    iconBorder:SetBackdrop({ edgeFile = WHITE, edgeSize = 1 })
-    iconBorder:SetBackdropBorderColor(C.title[1], C.title[2], C.title[3], 0.8)
-    self.specIcon = iconBorder:CreateTexture(nil, "ARTWORK")
-    self.specIcon:SetPoint("TOPLEFT", 1, -1)
-    self.specIcon:SetPoint("BOTTOMRIGHT", -1, 1)
-    self.specIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-    local iconHl = iconBorder:CreateTexture(nil, "HIGHLIGHT")
-    iconHl:SetAllPoints(self.specIcon)
-    iconHl:SetColorTexture(1, 0.9, 0.6, 0.18)
-    local arrowBg = iconBorder:CreateTexture(nil, "OVERLAY")
-    arrowBg:SetSize(14, 14)
-    arrowBg:SetPoint("BOTTOMRIGHT", 3, -3)
-    arrowBg:SetColorTexture(0, 0, 0, 0.75)
-    local arrow = iconBorder:CreateTexture(nil, "OVERLAY", nil, 1)
-    arrow:SetSize(12, 12)
-    arrow:SetPoint("CENTER", arrowBg, "CENTER", 0, 0)
-    arrow:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
-    iconBorder:SetScript("OnClick", function(self) UI:ToggleSpecMenu(self) end)
-    iconBorder:SetScript("OnEnter", function(self)
+    -- Spec icon (click: Protection / Arms / Fury) and source logo (click: Wowhead / Icy Veins)
+    local function PickerButton(anchorTo, crop)
+        local b = CreateFrame("Button", nil, head, "BackdropTemplate")
+        b:SetSize(38, 38)
+        if anchorTo then b:SetPoint("LEFT", anchorTo, "RIGHT", 6, 0) else b:SetPoint("LEFT", 9, 0) end
+        b:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+        b:SetBackdropColor(0, 0, 0, 0.55)
+        b:SetBackdropBorderColor(C.title[1], C.title[2], C.title[3], 0.8)
+        b.tex = b:CreateTexture(nil, "ARTWORK")
+        b.tex:SetPoint("TOPLEFT", 1, -1)
+        b.tex:SetPoint("BOTTOMRIGHT", -1, 1)
+        if crop then b.tex:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+        local hl = b:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints(b.tex)
+        hl:SetColorTexture(1, 0.9, 0.6, 0.18)
+        local arrowBg = b:CreateTexture(nil, "OVERLAY")
+        arrowBg:SetSize(14, 14)
+        arrowBg:SetPoint("BOTTOMRIGHT", 3, -3)
+        arrowBg:SetColorTexture(0, 0, 0, 0.75)
+        local arrow = b:CreateTexture(nil, "OVERLAY", nil, 1)
+        arrow:SetSize(12, 12)
+        arrow:SetPoint("CENTER", arrowBg, "CENTER", 0, 0)
+        arrow:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        return b
+    end
+
+    local specBtn = PickerButton(nil, true)
+    self.specIcon = specBtn.tex
+    specBtn:SetScript("OnClick", function(self) UI:ToggleMenu("spec", self) end)
+    specBtn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
         GameTooltip:SetText(ns.spec.name)
         GameTooltip:AddLine("Click to choose a specialization.", 1, 1, 1)
         GameTooltip:Show()
     end)
-    iconBorder:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    local srcBtn = PickerButton(specBtn, false)
+    self.sourceIcon = srcBtn.tex
+    srcBtn:SetScript("OnClick", function(self) UI:ToggleMenu("source", self) end)
+    srcBtn:SetScript("OnEnter", function(self)
+        local src, guide = ns:GetSource(), ns:GetGuide()
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:SetText("Source: " .. src.name)
+        local phase = ns:GetPhase()
+        if phase and phase.source then GameTooltip:AddLine(phase.source, 0.8, 0.8, 0.8) end
+        if guide and guide.url then GameTooltip:AddLine(guide.url, 0.55, 0.55, 0.55, true) end
+        if src.key ~= ns:GetSourceKey() then
+            GameTooltip:AddLine(ns.SOURCE_BY_KEY[ns:GetSourceKey()].name .. " has no " .. ns.spec.name .. " guide yet.", 1, 0.5, 0.4, true)
+        end
+        GameTooltip:AddLine("Click to choose the guide the lists come from.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
 
     local title = Font(head, "GameFontNormalLarge", 18, C.title)
-    title:SetPoint("TOPLEFT", iconBorder, "TOPRIGHT", 10, -2)
+    title:SetPoint("TOPLEFT", srcBtn, "TOPRIGHT", 10, -2)
     title:SetText("Codex of Battle")
     self.subtitle = Font(head, "GameFontHighlightSmall", 12, C.muted)
-    self.subtitle:SetPoint("BOTTOMLEFT", iconBorder, "BOTTOMRIGHT", 10, 2)
+    self.subtitle:SetPoint("BOTTOMLEFT", srcBtn, "BOTTOMRIGHT", 10, 2)
 
     local close = CreateFrame("Button", nil, head, "UIPanelCloseButton")
     close:SetPoint("RIGHT", head, "RIGHT", -2, 0)
@@ -435,7 +465,7 @@ function UI:Create()
     toggle:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
         GameTooltip:SetText("Only BiS & set items")
-        GameTooltip:AddLine("Hide Great/Good/Option items and keep only BiS / Offensive BiS ranks and items used in one of the guide's gear sets.", 1, 1, 1, true)
+        GameTooltip:AddLine("Hide lower-ranked items and keep only BiS ranks (BiS, Offensive BiS, Affordable BiS) and items used in one of the guide's gear sets.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -511,16 +541,35 @@ function UI:Create()
     end)
     f:SetScript("OnHide", function()
         ev:UnregisterAllEvents()
-        if UI.specMenu then UI.specMenu:Hide() end
+        if UI.menu then UI.menu:Hide() end
     end)
     f:SetScript("OnMouseDown", function()
-        if UI.specMenu then UI.specMenu:Hide() end
+        if UI.menu then UI.menu:Hide() end
     end)
 end
 
--- Small drop-down listing every registered spec.
-function UI:ToggleSpecMenu(anchor)
-    local m = self.specMenu
+-- Menu entries: { icon, crop, text, on (selected), off (unavailable), pick = function }
+function UI:MenuEntries(kind)
+    local out = {}
+    if kind == "spec" then
+        for _, spec in ipairs(ns.specs) do
+            tinsert(out, { icon = spec.icon, crop = true, text = spec.name, on = spec == ns.spec,
+                pick = function() ns:SetSpec(spec.key) end })
+        end
+    else
+        local shown = ns:GetSource()
+        for _, src in ipairs(ns.SOURCES) do
+            local has = ns.spec.guides[src.key] ~= nil
+            tinsert(out, { icon = src.logo, text = src.name .. (has and "" or Color(C.dim, "  (no guide)")),
+                on = src == shown, off = not has, pick = function() ns:SetSource(src.key) end })
+        end
+    end
+    return out
+end
+
+-- One small drop-down, shared by the spec and source pickers.
+function UI:ToggleMenu(kind, anchor)
+    local m = self.menu
     if not m then
         m = CreateFrame("Frame", nil, self.frame, "BackdropTemplate")
         Backdrop(m, C.bg, C.border, 12)
@@ -528,12 +577,14 @@ function UI:ToggleSpecMenu(anchor)
         m:EnableMouse(true)
         m.buttons = {}
         m:Hide()
-        self.specMenu = m
+        self.menu = m
     end
-    if m:IsShown() then m:Hide() return end
+    if m:IsShown() and m.kind == kind then m:Hide() return end
+    m.kind = kind
 
     local BTN_H, MENU_W = 30, 214
-    for i, spec in ipairs(ns.specs) do
+    local entries = self:MenuEntries(kind)
+    for i, e in ipairs(entries) do
         local b = m.buttons[i]
         if not b then
             b = CreateFrame("Button", nil, m)
@@ -547,26 +598,28 @@ function UI:ToggleSpecMenu(anchor)
             b.icon = b:CreateTexture(nil, "ARTWORK")
             b.icon:SetSize(22, 22)
             b.icon:SetPoint("LEFT", 5, 0)
-            b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
             b.text = Font(b, "GameFontNormal", 13, C.text)
             b.text:SetPoint("LEFT", b.icon, "RIGHT", 8, 0)
             m.buttons[i] = b
         end
         b:SetPoint("TOPLEFT", m, "TOPLEFT", 6, -6 - (i - 1) * BTN_H)
-        b.icon:SetTexture(spec.icon)
-        b.text:SetText(spec.name)
-        local on = spec == ns.spec
-        b.bg:SetShown(on)
-        local c = on and C.title or C.text
+        b.icon:SetTexture(e.icon)
+        if e.crop then b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) else b.icon:SetTexCoord(0, 1, 0, 1) end
+        b.icon:SetDesaturated(e.off and true or false)
+        b.text:SetText(e.text)
+        b.bg:SetShown(e.on and true or false)
+        local c = e.on and C.title or (e.off and C.dim or C.text)
         b.text:SetTextColor(c[1], c[2], c[3])
         b:SetScript("OnClick", function()
-            ns:SetSpec(spec.key)
+            if e.off then return end
+            e.pick()
             m:Hide()
             UI:Refresh(true)
         end)
         b:Show()
     end
-    m:SetSize(MENU_W, 12 + #ns.specs * BTN_H - 2)
+    for i = #entries + 1, #m.buttons do m.buttons[i]:Hide() end
+    m:SetSize(MENU_W, 12 + #entries * BTN_H - 2)
     m:ClearAllPoints()
     m:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -4, -6)
     m:Show()
@@ -594,7 +647,7 @@ local function EquippedRankBadge(slot, idx)
     local best
     for _, id in ipairs(ns.EquippedIn(slot)) do
         for _, rec in ipairs(idx.byItem[id] or {}) do
-            if rec.slot == slot and (not best or ns.RANKS[rec.rank].order < ns.RANKS[best.rank].order) then best = rec end
+            if rec.slot == slot and (not best or ns.RankOrder(rec.rank) < ns.RankOrder(best.rank)) then best = rec end
         end
     end
     if not best then return Color(C.dim, "-"), false end
@@ -602,11 +655,12 @@ local function EquippedRankBadge(slot, idx)
     return "|c" .. ns.Hex(r, g, b) .. ns.RankLabel(best) .. "|r", ns.IsTop(best)
 end
 
-local function SetEquippedCount(set)
+local function SetEquippedCount(set, idx)
     local have, total = 0, 0
     for _, v in pairs(set.items) do
         local list = type(v) == "table" and v or { v }
         for _, id in ipairs(list) do
+            id = idx.swap[id] or id -- faction twin
             total = total + 1
             if ns.IsEquippedItem and ns.IsEquippedItem(id) then have = have + 1 end
         end
@@ -641,7 +695,7 @@ function UI:NavEntries()
         end
     else
         for _, set in ipairs(ns:GetPhase().sets or {}) do
-            local have, total = SetEquippedCount(set)
+            local have, total = SetEquippedCount(set, idx)
             tinsert(out, { key = set.key, label = Color(set.color, set.name), icon = set.icon,
                 badge = have .. "/" .. total, star = have == total })
         end
@@ -734,7 +788,10 @@ function UI:SetHeader(icon, title, sub, info)
     self.rowScroll:SetPoint("BOTTOMRIGHT", self.content, "BOTTOMRIGHT", -8, 8)
 end
 
-function UI:SetRows(list, lineFn, showSets, emptyText)
+-- lineFn(rec) -> source line; rightFn(rec) -> lower-right text, tooltip enchant (both optional)
+local function SetChips(rec) return ns.SetNames(rec, true) end
+
+function UI:SetRows(list, lineFn, rightFn, emptyText)
     local child = self.rowScroll.child
     for i, rec in ipairs(list) do
         local r = self.rows[i]
@@ -744,7 +801,9 @@ function UI:SetRows(list, lineFn, showSets, emptyText)
         end
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(i - 1) * (ROW_H + ROW_GAP))
-        FillRow(r, rec, lineFn(rec), showSets)
+        local right, enchant
+        if rightFn then right, enchant = rightFn(rec) end
+        FillRow(r, rec, lineFn(rec), right, enchant)
     end
     for i = #list + 1, #self.rows do self.rows[i]:Hide() end
     child:SetHeight(max(#list * (ROW_H + ROW_GAP), 1))
@@ -792,7 +851,7 @@ function UI:ShowSlot(slot, phase, idx)
 
     local label = ns.SlotLabel(slot)
     self:SetHeader(ns.SlotIcon(slot), label, #list .. " options, best first", table.concat(lines, "\n"))
-    self:SetRows(list, function(rec) return ns.SourceText(rec.src) end, true)
+    self:SetRows(list, function(rec) return ns.SourceText(rec.src) end, SetChips)
 end
 
 function UI:ShowActivity(act, phase, idx)
@@ -819,7 +878,7 @@ function UI:ShowActivity(act, phase, idx)
         local s = Color(C.text, ns.SlotLabel(rec.slot)) .. "  -  " .. ns.SourceShort(rec.src)
         if rec.side then s = s .. Color({ 1, 0.45, 0.45 }, "  (" .. rec.side .. ")") end
         return s
-    end, true, "Nothing top-tier here. Untick \"Only BiS & set items\" to see the rest.")
+    end, SetChips, "Nothing top-tier here. Untick \"Only BiS & set items\" to see the rest.")
 end
 
 function UI:ShowSet(key, phase, idx)
@@ -830,21 +889,32 @@ function UI:ShowSet(key, phase, idx)
     for _, slot in ipairs(ns.SLOT_ORDER) do
         local v = set.items[slot]
         if v then
-            for _, id in ipairs(type(v) == "table" and v or { v }) do
+            for _, rawId in ipairs(type(v) == "table" and v or { v }) do
+                local id = idx.swap[rawId] or rawId
                 local rec
                 for _, r in ipairs(idx.byItem[id] or {}) do if r.slot == slot then rec = r end end
-                if rec then tinsert(list, rec) end
+                if not rec then
+                    -- set item the guide doesn't list per slot: show it anyway, straight from the catalog
+                    local it = ns.ITEMS[id] or {}
+                    rec = { id = id, rank = "set", slot = slot, slotIndex = ns.SLOTS[slot].index, pos = 0,
+                        name = it.name or ("item:" .. id), src = it.src, side = it.side, note = it.note }
+                end
+                tinsert(list, rec)
             end
         end
     end
-    local have, total = SetEquippedCount(set)
+    local have, total = SetEquippedCount(set, idx)
     local info = set.desc .. "\n"
     if phase.caps then info = info .. Color(C.muted, phase.caps) .. "\n" end
     info = info .. Color(C.title, "Wearing ") .. have .. " / " .. total .. " pieces of this set."
     self:SetHeader(set.icon, Color(set.color, set.name) .. Color(C.title, " set"), phase.name .. " - " .. phase.sub, info)
+    local ench = set.enchants or {}
     self:SetRows(list, function(rec)
         return Color(C.text, ns.SlotLabel(rec.slot)) .. "  -  " .. ns.SourceText(rec.src)
-    end, false)
+    end, function(rec)
+        local e = ench[rec.slot]
+        if e then return Color({ 0.6, 0.85, 1 }, e), e end
+    end)
 end
 
 ---------------------------------------------------------------------------
@@ -855,10 +925,12 @@ function UI:Refresh(resetScroll)
     if not f or not f:IsShown() or not ns.spec then return end
     local phase, idx, tab = ns:GetPhase(), ns:GetIndex(), ns.db.tab
 
+    local src = ns:GetSource()
     self.specIcon:SetTexture(ns.spec.icon)
-    self.subtitle:SetText(ns.spec.name .. "  -  where to get your best items")
+    self.sourceIcon:SetTexture(src.logo)
+    self.subtitle:SetText(ns.spec.name .. "  -  " .. Color(src.color, src.name) .. " guide  -  where to get your best items")
     self.phaseBtn.text:SetText(phase.name .. " - " .. phase.sub)
-    self.footLeft:SetText("Source: " .. (phase.source or "?"))
+    self.footLeft:SetText("Source: " .. (phase.source or src.name))
 
     for _, b in ipairs(self.tabs) do
         local on = b.key == tab

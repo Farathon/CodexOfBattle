@@ -80,11 +80,7 @@ local phase1 = {
     },
 }
 
-ns:RegisterSpec({
-    key = "WARRIOR_ARMS",
-    class = "WARRIOR",
-    name = "Arms Warrior",
-    short = "Arms",
-    icon = "Interface\\Icons\\Ability_Warrior_SavageBlow",
+ns:AddGuide("WARRIOR_ARMS", "wowhead", {
+    url = "https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear",
     phases = { phase1 },
 })

@@ -92,12 +92,7 @@ local phase1 = {
     },
 }
 
-ns:RegisterSpec({
-    key = "WARRIOR_FURY",
-    class = "WARRIOR",
-    name = "Fury Warrior",
-    short = "Fury",
-    slotLabels = { MAINHAND = "Main Hand", OFFHAND = "Off-Hand" },
-    icon = "Interface\\Icons\\Ability_Warrior_InnerRage",
+ns:AddGuide("WARRIOR_FURY", "wowhead", {
+    url = "https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear",
     phases = { phase1 },
 })
