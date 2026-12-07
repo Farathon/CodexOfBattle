@@ -13,6 +13,8 @@ The user converses in Polish; the addon UI is in English (enUS client).
 | `dist/` | Release zips; `dist/archive/` holds pre-rename ForeverBiS builds. |
 | `assets/` | Logos and other images (CurseForge etc.). |
 | `docs/` | Store page text (`CurseForge.md`) and other write-ups. |
+| `SOURCES.md` | Registry of data sources (Wowhead, Icy Veins …), the weekly verification procedure and the check log. |
+| `docs/snapshots/` | Extracted lists per source from the last check, used to detect changes. |
 | `IDEAS.md` | User's backlog of feature ideas (Polish, local only — git-ignored) — read it when deciding what to build next. |
 
 All work artifacts (notes, research, drafts, images, zips) go here, never into the game folder.
@@ -22,7 +24,8 @@ All work artifacts (notes, research, drafts, images, zips) go here, never into t
 1. Edit files in `CodexOfBattle/`.
 2. **Immediately after every change**, deploy so the user can test in game:
    `powershell -ExecutionPolicy Bypass -File "E:\Codex of Battle\tools\deploy.ps1"`
-3. For a release: bump `## Version:` in `CodexOfBattle/CodexOfBattle.toc`, run `tools/package.ps1`.
+3. When the user asks to verify / update the data (weekly), follow the procedure in `SOURCES.md`.
+4. For a release: bump `## Version:` in `CodexOfBattle/CodexOfBattle.toc`, run `tools/package.ps1`.
 
 Game AddOns folder: `E:\World of Warcraft Forever\World of Warcraft\_forever_\Interface\AddOns\CodexOfBattle`
 — a deploy target only (mirrored, so anything edited there is overwritten). Never put other files in AddOns.
