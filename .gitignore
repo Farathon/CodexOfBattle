@@ -1,6 +1,9 @@
 # Build output (release zips are attached to GitHub Releases / uploaded to CurseForge)
 dist/
 
+# Private ideas backlog (local only)
+IDEAS.md
+
 # Local Claude Code settings
 .claude/settings.local.json
 

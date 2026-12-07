@@ -13,6 +13,7 @@ The user converses in Polish; the addon UI is in English (enUS client).
 | `dist/` | Release zips; `dist/archive/` holds pre-rename ForeverBiS builds. |
 | `assets/` | Logos and other images (CurseForge etc.). |
 | `docs/` | Store page text (`CurseForge.md`) and other write-ups. |
+| `IDEAS.md` | User's backlog of feature ideas (Polish, local only — git-ignored) — read it when deciding what to build next. |
 
 All work artifacts (notes, research, drafts, images, zips) go here, never into the game folder.
 
