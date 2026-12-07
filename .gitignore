@@ -4,7 +4,8 @@ dist/
 # Private ideas backlog (local only)
 IDEAS.md
 
-# Local Claude Code settings
+# Local Claude Code files (instructions + settings)
+CLAUDE.md
 .claude/settings.local.json
 
 # OS / editor junk
