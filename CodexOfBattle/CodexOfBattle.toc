@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Codex of Battle
+## Notes: The warrior's codex: best-in-slot gear and where to get it, by slot or by dungeon/activity, for Protection, Arms and Fury. /codex or /cob
+## Version: 1.2.0
+## IconTexture: Interface\Icons\INV_Shield_06
+## AddonCompartmentFunc: CodexOfBattle_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: CodexOfBattle_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: CodexOfBattle_OnAddonCompartmentLeave
+## SavedVariables: CodexOfBattleDB
+
+Core.lua
+Data\Items.lua
+Data\WarriorProtection.lua
+Data\WarriorArms.lua
+Data\WarriorFury.lua
+UI.lua

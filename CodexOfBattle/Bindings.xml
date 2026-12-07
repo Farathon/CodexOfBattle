@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="CODEXOFBATTLE_TOGGLE" header="CODEXOFBATTLE" category="ADDONS">
+        CodexOfBattle_Toggle()
+    </Binding>
+</Bindings>
