@@ -1267,7 +1267,9 @@ local function ChecklistRecs(list)
     return rows, have, total
 end
 
-_G.StaticPopupDialogs = _G.StaticPopupDialogs or {}
+-- Only add our own key: never reassign the StaticPopupDialogs global itself.
+-- Doing so taints it, and Escape (ToggleGameMenu -> StaticPopup_EscapePressed)
+-- then gets blocked from calling the protected SpellStopCasting().
 _G.StaticPopupDialogs.CODEXOFBATTLE_RESET_CHECKLIST = {
     text = "Reset your Raid Checklist to the guide's highly important picks?",
     button1 = _G.YES or "Yes",
