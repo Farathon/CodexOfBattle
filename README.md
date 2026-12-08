@@ -2,13 +2,14 @@
 
 # Codex of Battle
 
-**The warrior's codex for WoW Forever: your best-in-slot gear and exactly where to get it.**
+**The warrior's codex for WoW Forever: your best-in-slot gear and exactly where to get it, plus the consumables and enchants that go with it.**
 
 Codex of Battle is a lightweight, in-game BiS reference built only for warriors: **Protection**, **Arms** and **Fury**.
 Open the codex and see what you should be wearing, where it drops, and whether you already have it, without alt-tabbing to guides mid-dungeon.
 
 ## Features
 
+- **Sections:** tabs on the left of the window switch between **Gear**, **Consumables** and **Enchants** (Talents, Rotation, Stats and Sims are coming).
 - **Two sources of truth:** switch between the **Wowhead** and **Icy Veins** guides with the logo in the window header. Each guide is shown the way it is written: its own ranks, category tags, gear sets and enchants.
 - **By slot:** every recommended item per gear slot, ranked as the guide ranks it (BiS / Great / Good / … on Wowhead, BiS / Affordable BiS / Budget plus tags like *Balanced* or *Hit* on Icy Veins), with its exact source (boss and dungeon, quest, vendor, reputation, crafting, PvP rank, world drop).
 - **By activity:** pick a dungeon or activity and see which of your BiS items come from there.
@@ -17,6 +18,8 @@ Open the codex and see what you should be wearing, where it drops, and whether y
 - **Faction-aware:** Horde/Alliance counterparts are swapped automatically, items your faction can't get are hidden.
 - **Tooltips:** hover any item to see whether it's BiS for your warrior, for which spec and set.
 - **Dungeon entry hint:** a short chat line on entering a dungeon tells you how many BiS items drop there.
+- **Consumables (all specs, Wowhead and Icy Veins):** raid prep buffs as the guide presents them (on Wowhead Protection and Arms rated highly important / mildly important / minor optimization, with alternatives), your own Raid Checklist (star any consumable to add it; it starts with the guide's highly important buffs) showing what is already in your bags, combat potions and explosives, and leveling picks by level. Each item shows how many you carry in your bags and bank.
+- **Enchants (all specs, Wowhead and Icy Veins):** the recommended enchant for every slot with alternatives, leveling enchants, and the enchant on the item you wear in that slot (and whether it's on the guide's list).
 - **Light by design:** no combat processing or background scanning; data loads only when you open the window.
 
 ## Commands
@@ -24,6 +27,7 @@ Open the codex and see what you should be wearing, where it drops, and whether y
 | Command | What it does |
 |---|---|
 | `/codex` or `/cob` | Open or close the codex |
+| `/codex gear` / `consumables` / `enchants` | Open a section |
 | `/codex here` | Show your BiS items from the current dungeon |
 | `/codex prot` / `arms` / `fury` | Switch spec |
 | `/codex wowhead` / `icyveins` | Switch the guide source (`/codex source` cycles) |
@@ -54,12 +58,11 @@ Download the latest release zip and extract the `CodexOfBattle` folder into
 ## Roadmap
 
 - Raid phases (Tier 1 and beyond) as content releases
-- Enchants and consumables for each spec
 - More warrior knowledge from Wowhead, Icy Veins and the warrior class Discord
 
 ## Sources & credits
 
-Gear rankings and recommendations come from the warrior community's well-known guides: **Wowhead** (WoW Forever warrior BiS guides by Riyani and others) and **Icy Veins** (WoW Forever warrior gear guides by Abide). You pick which one the codex shows. Thanks to their authors; Codex of Battle simply brings that knowledge into the game.
+Gear rankings and recommendations come from the warrior community's well-known guides: **Wowhead** (WoW Forever warrior BiS, enchants and consumables guides by Riyani and others) and **Icy Veins** (WoW Forever warrior gear guides by Abide). You pick which one the codex shows. Thanks to their authors; Codex of Battle simply brings that knowledge into the game.
 
 *Codex of Battle is a fan-made addon and is not affiliated with or endorsed by Wowhead, Icy Veins or Blizzard Entertainment.*
 

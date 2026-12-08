@@ -10,9 +10,15 @@ the addon in sync with them. Every piece of guide data in `Data/` must trace bac
 | Wowhead | Protection | BiS | https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear | yes — `Data/Wowhead/WarriorProtection.lua` | 2026-11-29 | 2026-12-06 |
 | Wowhead | Fury | BiS | https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear | yes — `Data/Wowhead/WarriorFury.lua` | ? | 2026-12-06 |
 | Wowhead | Arms | BiS | https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear | yes — `Data/Wowhead/WarriorArms.lua` | ? | 2026-12-06 |
-| Icy Veins | Protection | BiS | https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-gear-best-in-slot | yes — `Data/IcyVeins/WarriorProtection.lua` | 2026-11-24 | 2026-12-07 |
-| Icy Veins | Fury | BiS | https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-gear-best-in-slot | yes — `Data/IcyVeins/WarriorFury.lua` | 2026-11-24 | 2026-12-07 |
-| Icy Veins | Arms | BiS | https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-gear-best-in-slot | yes — `Data/IcyVeins/WarriorArms.lua` | 2026-11-24 | 2026-12-07 |
+| Wowhead | Protection | Enchants & consumables | https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank | yes — `Data/Wowhead/WarriorProtectionConsumables.lua`, `Data/Wowhead/WarriorProtectionEnchants.lua` | 2026-12-04 | 2026-12-08 |
+| Wowhead | Fury | Enchants & consumables | https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps | yes — `Data/Wowhead/WarriorFuryConsumables.lua`, `Data/Wowhead/WarriorFuryEnchants.lua` | 2026-12-08 | 2026-12-08 |
+| Wowhead | Arms | Enchants & consumables | https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps | yes — `Data/Wowhead/WarriorArmsConsumables.lua`, `Data/Wowhead/WarriorArmsEnchants.lua` | 2026-12-07 | 2026-12-08 |
+| Icy Veins | Protection | Consumables | https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-consumables-consumables | yes — `Data/IcyVeins/WarriorProtectionConsumables.lua` | 2026-12-05 | 2026-12-08 |
+| Icy Veins | Fury | Consumables | https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-consumables-consumables | yes — `Data/IcyVeins/WarriorFuryConsumables.lua` | 2026-12-05 | 2026-12-08 |
+| Icy Veins | Arms | Consumables | https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-consumables-consumables | yes — `Data/IcyVeins/WarriorArmsConsumables.lua` | 2026-12-05 | 2026-12-08 |
+| Icy Veins | Protection | BiS & enchants | https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-gear-best-in-slot | yes — `Data/IcyVeins/WarriorProtection.lua`, `Data/IcyVeins/WarriorProtectionEnchants.lua` | 2026-11-24 | 2026-12-08 |
+| Icy Veins | Fury | BiS & enchants | https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-gear-best-in-slot | yes — `Data/IcyVeins/WarriorFury.lua`, `Data/IcyVeins/WarriorFuryEnchants.lua` | 2026-11-24 | 2026-12-08 |
+| Icy Veins | Arms | BiS & enchants | https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-gear-best-in-slot | yes — `Data/IcyVeins/WarriorArms.lua`, `Data/IcyVeins/WarriorArmsEnchants.lua` | 2026-11-24 | 2026-12-08 |
 
 Supporting data (not a guide, used to verify drop locations): the **ForeverDungeonJournal** addon
 (`Interface\AddOns\ForeverDungeonJournal\Data\Dungeons.lua`, `Data\PvPRewards.lua`). When two guides disagree
@@ -57,6 +63,18 @@ and reports (or opens a pull request) only when something changed.
 ## Check log
 
 Newest first. One line per check: date — result — what changed / what was updated.
+
+- 2026-12-08 — Icy Veins enchants imported into the Enchants section — from the "Best Enchants for <spec>" tables on the Protection / Fury / Arms gear pages (Abide, 2026-11-24, unchanged). Icy Veins links most enchants to "PTR Only" scroll items (27xxxx, 289559) the live client does not know; the addon stores them as the enchanting spells the Wowhead lists use (mapping in the header of `Data/IcyVeins/WarriorProtectionEnchants.lua`); arcanums, Thorium Shield Spike and the Chromatic Mantle stay items. Tags kept as labels (Prot: Threat / Affordable; Arms: Full BiS / Affordable BiS). Neither DPS page lists a shoulder enchant. Snapshots `icyveins-<spec>-enchants.md`.
+
+- 2026-12-08 — remaining enchants & consumables imported — Wowhead Fury (Babyhoof, 2026-12-08: short "Best" tables, no ratings - all entries are picks; the Neck row names Enchant Weapon - Crusader, an error on the page, left out) and Arms (shoop, 2026-12-07: same layout as Protection, with importance colours, combat and leveling tables; its leveling table says Necklace - Strength "+6 Spell Power" and Chest - Minor Stats "+2", tooltips say +5 Strength / +1 - tooltip values used). Icy Veins Protection / Fury / Arms consumables (Abide, 2026-12-05: summary table + explanations, no ratings; Fury and Arms pages are identical; Icy Veins has no enchant pages - its gear pages' enchant tables stay in the Gear section). Icy Veins read via the built-in browser (`data-iv-tooltip` ids). Snapshots for all nine lists.
+
+- 2026-12-08 — Wowhead Protection enchants & consumables imported (Riyani, updated 2026-12-04) — new Consumables and
+  Enchants sections. Consumables: buff table with the guide's colour-coded importance (high / mid / minor + alternatives),
+  combat consumables, leveling tables. Enchants: per-slot defensive/offensive picks + alternatives, leveling tables.
+  WebFetch returned only the page chrome (guide body is rendered client-side) - read via the built-in browser; importance
+  colours from the `rep-friendly/neutral/hostile` markers. Enchant effects summarised from Wowhead tooltips
+  (`nether.wowhead.com/forever/tooltip/...`). Guide says Enchant Boots - Minor Speed gives 8%, the spell tooltip says 4%:
+  the addon shows 4%. Snapshots `wowhead-protection-consumables.md` / `-enchants.md` created.
 
 - 2026-12-07 — Icy Veins imported (v1.3.0) — Protection/Fury/Arms gear pages (Abide, updated 2026-11-24) added as a second source:
   per-slot tables with tags, complete Pre-Raid + Affordable sets (Prot: Balanced/Threat/Survivability) with enchants,

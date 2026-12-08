@@ -3,7 +3,7 @@ local ADDON_NAME, ns = ...
 _G.CodexOfBattle_NS = ns
 
 local tinsert, tsort, ipairs, pairs, type, tonumber = table.insert, table.sort, ipairs, pairs, type, tonumber
-local format, lower = string.format, string.lower
+local format, lower, max = string.format, string.lower, math.max
 
 ns.PREFIX = "|cffffcc55Codex of Battle|r"
 
@@ -21,6 +21,79 @@ function ns.GetItemIcon(id)
         if icon then return icon end
     end
     if _G.GetItemIcon then return _G.GetItemIcon(id) end
+end
+
+local C_Spell = _G.C_Spell
+function ns.GetSpellName(id)
+    if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(id) end
+    if _G.GetSpellInfo then return (_G.GetSpellInfo(id)) end
+end
+function ns.GetSpellIcon(id)
+    if C_Spell and C_Spell.GetSpellTexture then return C_Spell.GetSpellTexture(id) end
+    if _G.GetSpellTexture then return _G.GetSpellTexture(id) end
+end
+function ns.GetSpellLink(id)
+    if C_Spell and C_Spell.GetSpellLink then return C_Spell.GetSpellLink(id) end
+    if _G.GetSpellLink then return _G.GetSpellLink(id) end
+end
+
+-- Enchant on the item worn in a gear slot: link, enchanted (nil link = nothing worn).
+function ns.SlotEnchant(slot)
+    local s = ns.SLOTS[slot]
+    local link = s and _G.GetInventoryItemLink("player", s.inv[1])
+    if not link then return nil, false end
+    local e = tonumber(link:match("item:%d+:(%d+)") or "")
+    return link, (e or 0) > 0
+end
+
+-- Left-hand tooltip lines of an item link (C_TooltipInfo, or a hidden tooltip on older clients).
+local scanTip
+local function TooltipLines(link)
+    local out = {}
+    if C_TooltipInfo and C_TooltipInfo.GetHyperlink then
+        local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
+        if ok and data and data.lines then
+            for _, line in ipairs(data.lines) do
+                if line.leftText and line.leftText ~= "" then tinsert(out, line.leftText) end
+            end
+        end
+        return out
+    end
+    if not scanTip then
+        scanTip = CreateFrame("GameTooltip", "CodexOfBattleScanTip", nil, "GameTooltipTemplate")
+        scanTip:SetOwner(WorldFrame, "ANCHOR_NONE")
+    end
+    scanTip:ClearLines()
+    scanTip:SetHyperlink(link)
+    for i = 1, scanTip:NumLines() do
+        local fs = _G["CodexOfBattleScanTipTextLeft" .. i]
+        local t = fs and fs:GetText()
+        if t and t ~= "" then tinsert(out, t) end
+    end
+    return out
+end
+
+-- Name of the permanent enchant on an item link, as the game's tooltip shows it ("Crusader", "+5 Agility").
+-- The link has only the enchant's id, so the name is the one tooltip line the enchanted link has and the same
+-- link without the enchant does not. nil if the item is not enchanted or the tooltip is not loaded yet.
+local enchantNames = {}
+function ns.EnchantName(link)
+    if not link or (tonumber(link:match("item:%d+:(%d+)") or "") or 0) == 0 then return nil end
+    if enchantNames[link] then return enchantNames[link] end
+    local plain = link:gsub("(item:%d+:)%d+", "%10", 1)
+    local base = {}
+    for _, t in ipairs(TooltipLines(plain)) do base[t] = (base[t] or 0) + 1 end
+    for _, t in ipairs(TooltipLines(link)) do
+        if (base[t] or 0) > 0 then
+            base[t] = base[t] - 1
+        else
+            local name = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            local prefix = _G.ENCHANTED_TOOLTIP_LINE and _G.ENCHANTED_TOOLTIP_LINE:match("^(.-)%%s")
+            if prefix and prefix ~= "" and name:sub(1, #prefix) == prefix then name = name:sub(#prefix + 1) end
+            enchantNames[link] = name
+            return name
+        end
+    end
 end
 
 function ns.RequestItem(id)
@@ -302,6 +375,114 @@ function ns:SetPhase(key)
     self.db.phase[self.spec.key] = key
 end
 
+---------------------------------------------------------------------------
+-- Consumables: one list per (spec, source), Data/<Source>/Warrior<Spec>Consumables.lua.
+-- Not tied to gear phases. Tiers follow the guide's own importance wording.
+---------------------------------------------------------------------------
+ns.CONS_TIERS = {
+    high  = { label = "Highly important",   color = { 0.35, 0.95, 0.35 }, order = 1 },
+    mid   = { label = "Mildly important",   color = { 1.00, 0.82, 0.25 }, order = 2 },
+    minor = { label = "Minor optimization", color = { 1.00, 0.52, 0.32 }, order = 3 },
+    alt   = { label = "Alternative",        color = { 0.55, 0.70, 0.85 }, order = 4 },
+    situ  = { label = "Situational",        color = { 0.45, 0.85, 0.95 }, order = 5 },
+    pick  = { label = "Recommended",        color = { 1.00, 0.50, 0.00 }, order = 6 },
+    level = { label = "Leveling",           color = { 0.70, 0.66, 0.58 }, order = 7 },
+    later = { label = "Not yet available",  color = { 0.55, 0.55, 0.55 }, order = 8 },
+}
+
+function ns.ConsTierLabel(rec)
+    if rec.label then return rec.label end
+    if rec.tier == "level" and rec.level then return "Level " .. rec.level end
+    local t = ns.CONS_TIERS[rec.tier]
+    return t and t.label or "?"
+end
+
+function ns.ConsTierColor(tier)
+    local t = ns.CONS_TIERS[tier]
+    if t then return t.color[1], t.color[2], t.color[3] end
+    return 0.8, 0.8, 0.8
+end
+
+-- Guide lists other than gear: kind = "consumables" | "enchants" (the same tiers serve both).
+-- list = { url, author, updated, credit, groups = { { key, label, note, checklist, cats = { { key, label, limit,
+--   info, gear = SLOT, items = { { id, "Name", tier, spell = true, type = "...", note = "...", effect = "...",
+--   level = n, label = "badge text" }, ... } } } } } }
+function ns:AddList(kind, specKey, sourceKey, list)
+    local spec = self:GetSpec(specKey)
+    if not spec or not ns.SOURCE_BY_KEY[sourceKey] then return end
+    list.spec, list.source, list.kind = spec, sourceKey, kind
+    spec.lists = spec.lists or {}
+    spec.lists[kind] = spec.lists[kind] or {}
+    spec.lists[kind][sourceKey] = list
+end
+function ns:AddConsumables(specKey, sourceKey, list) self:AddList("consumables", specKey, sourceKey, list) end
+function ns:AddEnchants(specKey, sourceKey, list) self:AddList("enchants", specKey, sourceKey, list) end
+
+-- List shown for a spec: the selected source's, or the first source that has one.
+function ns:GetList(kind, spec)
+    spec = spec or self.spec
+    local all = spec and spec.lists and spec.lists[kind]
+    if not all then return nil end
+    if all[self:GetSourceKey()] then return all[self:GetSourceKey()] end
+    for _, s in ipairs(ns.SOURCES) do
+        if all[s.key] then return all[s.key] end
+    end
+end
+
+-- Raid checklist (consumables): per spec, item id -> true / false chosen by the player (stars in the list).
+-- Unset = the guide's default: in a group marked `checklist = true` its "high" items,
+-- or with `checklist = "<tier>"` the items of that tier (for guides without importance ratings).
+local function ChecklistDefaults(list)
+    if list._defaults then return list._defaults end
+    local d = {}
+    for _, g in ipairs(list.groups) do
+        if g.checklist then
+            local want = g.checklist == true and "high" or g.checklist
+            for _, cat in ipairs(g.cats) do
+                for _, e in ipairs(cat.items) do
+                    if e[3] == want then d[e[1]] = true end
+                end
+            end
+        end
+    end
+    list._defaults = d
+    return d
+end
+
+local function ChecklistStore(spec, create)
+    if type(ns.db.checklist) ~= "table" then ns.db.checklist = {} end
+    local t = ns.db.checklist[spec.key]
+    if not t and create then
+        t = {}
+        ns.db.checklist[spec.key] = t
+    end
+    return t
+end
+
+function ns:IsChecklisted(list, id)
+    local t = ChecklistStore(list.spec)
+    local v = t and t[id]
+    if v ~= nil then return v end
+    return ChecklistDefaults(list)[id] == true
+end
+
+function ns:SetChecklisted(list, id, on)
+    local t = ChecklistStore(list.spec, true)
+    if on == (ChecklistDefaults(list)[id] == true) then t[id] = nil else t[id] = on end
+end
+
+function ns:ResetChecklist(spec)
+    if type(ns.db.checklist) == "table" then ns.db.checklist[spec.key] = nil end
+end
+
+-- Bag and bank counts (bank count excludes what is in the bags).
+function ns.ItemCounts(id)
+    if not ns.GetItemCount then return 0, 0 end
+    local bags = ns.GetItemCount(id) or 0
+    local total = ns.GetItemCount(id, true) or bags
+    return bags, max(total - bags, 0)
+end
+
 local function IsTop(rec)
     local r = ns.RANKS[rec.rank]
     return (r and r.top) or rec.sets ~= nil
@@ -548,7 +729,7 @@ end
 ---------------------------------------------------------------------------
 -- Boot
 ---------------------------------------------------------------------------
-local DEFAULTS = { tab = "slot", slot = "HEAD", set = "balanced", notify = true, tooltip = true, topOnly = false,
+local DEFAULTS = { section = "gear", tab = "slot", slot = "HEAD", set = "balanced", notify = true, tooltip = true, topOnly = false,
     source = "wowhead" }
 
 local ev = CreateFrame("Frame")
@@ -609,6 +790,12 @@ SlashCmdList.CODEXOFBATTLE = function(msg)
         ns.UI:Toggle()
     elseif msg == "here" then
         ns.UI:OpenHere()
+    elseif msg == "gear" then
+        ns.UI:SetSection("gear")
+    elseif msg == "consumables" or msg == "cons" then
+        ns.UI:SetSection("consumables")
+    elseif msg == "enchants" or msg == "ench" then
+        ns.UI:SetSection("enchants")
     elseif msg == "notify" then
         ns.db.notify = not ns.db.notify
         print(ns.PREFIX .. " dungeon hints: " .. OnOff(ns.db.notify))
@@ -642,6 +829,7 @@ SlashCmdList.CODEXOFBATTLE = function(msg)
     else
         print(ns.PREFIX .. " commands:")
         print("  /codex (or /cob) - open or close the window")
+        print("  /codex gear | consumables | enchants - open a section (or click its tab on the left)")
         print("  /codex here - show what drops for you in the current dungeon")
         print("  /codex prot | arms | fury - switch spec (or click the spec icon in the window)")
         print("  /codex wowhead | icyveins - switch the guide source (or click the source logo; /codex source cycles)")

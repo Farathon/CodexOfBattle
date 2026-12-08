@@ -28,18 +28,45 @@ local C = {
     dim        = { 0.45, 0.41, 0.35 },
 }
 
-local W, H = 840, 560
+local RAIL_W = 74                  -- left rail with the section tabs (Gear, Consumables, ...)
+local LEFT = 12 + RAIL_W + 6       -- left edge of the section's own area
+local W, H = 840 + RAIL_W + 6, 560
 local NAV_W = 208
 local ROW_H, ROW_GAP = 44, 4
 local NAV_H = 24
-local CONTENT_W = W - 12 - NAV_W - 8 - 12
+local SECTION_H = 52
+local CONTENT_W = W - LEFT - NAV_W - 8 - 12
 local ROWS_W = CONTENT_W - 16 - 8
 
+-- Sub-tabs of the Gear section
 local TABS = {
     { key = "slot", label = "By Slot" },
     { key = "act",  label = "By Activity" },
     { key = "set",  label = "Gear Sets" },
 }
+
+-- Top-level sections in the left rail. soon = shown, but not clickable yet (tooltip only).
+local SECTIONS = {
+    { key = "gear", label = "Gear", icon = "Interface\\Icons\\INV_Chest_Plate06",
+      desc = "Best-in-slot gear: by slot, by activity and gear sets." },
+    { key = "consumables", label = "Consumables", icon = "Interface\\Icons\\INV_Potion_41",
+      desc = "Flasks, elixirs, potions, food and other consumables for your spec." },
+    { key = "enchants", label = "Enchants", icon = "Interface\\Icons\\Trade_Engraving",
+      desc = "Enchants, armor kits and other permanent item upgrades, per gear slot." },
+    { key = "talents",  label = "Talents",  icon = "Interface\\Icons\\INV_Misc_Book_11", soon = true },
+    { key = "rotation", label = "Rotation", icon = "Interface\\Icons\\Ability_Warrior_Cleave", soon = true },
+    { key = "stats",    label = "Stats",    icon = "Interface\\Icons\\Spell_Holy_FistOfJustice", soon = true },
+    { key = "sims",     label = "Sims",     icon = "Interface\\Icons\\Trade_Engineering", soon = true },
+}
+-- Sections built from guide lists (Core.lua ns:AddList); db = saved selection key.
+local LIST_KINDS = {
+    consumables = { db = "cons" },
+    enchants    = { db = "ench" },
+}
+
+local SECTION_BY_KEY = {}
+for _, s in ipairs(SECTIONS) do SECTION_BY_KEY[s.key] = s end
+UI.SECTIONS, UI.SECTION_BY_KEY = SECTIONS, SECTION_BY_KEY
 
 ---------------------------------------------------------------------------
 -- Small widget helpers
@@ -219,7 +246,7 @@ local function ItemRow(parent, scroll)
 
     r:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C.rowHover[1], C.rowHover[2], C.rowHover[3], C.rowHover[4])
-        RowTooltip(self)
+        if self.tooltipFn then self.tooltipFn(self) else RowTooltip(self) end
     end)
     r:SetScript("OnLeave", function(self)
         local bg = self.isTop and C.rowTop or C.row
@@ -227,6 +254,12 @@ local function ItemRow(parent, scroll)
         GameTooltip:Hide()
     end)
     r:SetScript("OnClick", function(self)
+        if not self.rec then return end
+        if self.rec.isSpell then
+            local link = ns.GetSpellLink(self.rec.id)
+            if link and _G.IsModifiedClick("CHATLINK") and _G.ChatEdit_InsertLink then _G.ChatEdit_InsertLink(link) end
+            return
+        end
         local _, link = ns.GetItemInfo(self.rec.id)
         if link and _G.HandleModifiedItemClick then _G.HandleModifiedItemClick(link) end
     end)
@@ -272,6 +305,8 @@ local function FillRow(r, rec, line, right, enchant)
         r.status:SetText("")
     end
 
+    r.tooltipFn = nil
+    if r.starBtn then r.starBtn:Hide() end
     r.isTop = ns.IsTop(rec)
     local bg = r.isTop and C.rowTop or C.row
     r:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
@@ -309,6 +344,149 @@ local function TabButton(parent, def)
     b:SetScript("OnEnter", function(self) if ns.db.tab ~= self.key then self.text:SetTextColor(C.text[1], C.text[2], C.text[3]) end end)
     b:SetScript("OnLeave", function(self) if ns.db.tab ~= self.key then self.text:SetTextColor(C.muted[1], C.muted[2], C.muted[3]) end end)
     return b
+end
+
+-- Vertical tab in the left rail: icon with the label under it.
+local function SectionButton(parent, def)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(RAIL_W - 8, SECTION_H)
+    b.key = def.key
+    b.bg = b:CreateTexture(nil, "BACKGROUND")
+    b.bg:SetAllPoints()
+    b.bg:SetColorTexture(C.sel[1], C.sel[2], C.sel[3], C.sel[4])
+    b.bar = b:CreateTexture(nil, "ARTWORK")
+    b.bar:SetPoint("TOPLEFT")
+    b.bar:SetPoint("BOTTOMLEFT")
+    b.bar:SetWidth(3)
+    b.bar:SetColorTexture(C.title[1], C.title[2], C.title[3], 1)
+    if not def.soon then
+        local hl = b:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(1, 0.85, 0.5, 0.07)
+    end
+
+    local border = CreateFrame("Frame", nil, b, "BackdropTemplate")
+    border:SetSize(28, 28)
+    border:SetPoint("TOP", 0, -5)
+    border:SetBackdrop({ edgeFile = WHITE, edgeSize = 1 })
+    b.border = border
+    b.icon = border:CreateTexture(nil, "ARTWORK")
+    b.icon:SetPoint("TOPLEFT", 1, -1)
+    b.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+    b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    b.icon:SetTexture(def.icon)
+
+    b.text = Font(b, "GameFontNormalSmall", 10, C.muted)
+    b.text:SetPoint("BOTTOMLEFT", 1, 5)
+    b.text:SetPoint("BOTTOMRIGHT", -1, 5)
+    b.text:SetJustifyH("CENTER")
+    b.text:SetWordWrap(false)
+    b.text:SetText(def.label)
+
+    if def.soon then
+        b.icon:SetDesaturated(true)
+        b.icon:SetAlpha(0.45)
+        b.border:SetBackdropBorderColor(C.soft[1], C.soft[2], C.soft[3], 1)
+        b.text:SetTextColor(C.dim[1], C.dim[2], C.dim[3])
+    end
+
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(def.label)
+        if def.soon then
+            GameTooltip:AddLine("Coming soon", 0.65, 0.65, 0.65)
+        else
+            GameTooltip:AddLine(def.desc, 1, 1, 1, true)
+            if ns.db.section ~= def.key then self.text:SetTextColor(C.text[1], C.text[2], C.text[3]) end
+        end
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function(self)
+        GameTooltip:Hide()
+        if not def.soon and ns.db.section ~= def.key then self.text:SetTextColor(C.muted[1], C.muted[2], C.muted[3]) end
+    end)
+    b:SetScript("OnClick", function()
+        if def.soon then return end
+        UI:SetSection(def.key)
+    end)
+    return b
+end
+
+-- Navigation list (left) + content panel (right): the layout shared by the Gear, Consumables, ... sections.
+-- top = y offset of the pane's top edge inside the window.
+local function ListPane(parent, f, top)
+    local p = { navButtons = {}, rows = {}, heads = {} }
+
+    local nav = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    nav:SetPoint("TOPLEFT", f, "TOPLEFT", LEFT, top)
+    nav:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", LEFT, 34)
+    nav:SetWidth(NAV_W)
+    Flat(nav, C.panel, C.soft)
+    p.nav = nav
+    p.navScroll = CreateScroll(nav, NAV_W - 10)
+    p.navScroll:SetPoint("TOPLEFT", 4, -4)
+    p.navScroll:SetPoint("BOTTOMRIGHT", -4, 4)
+
+    local content = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    content:SetPoint("TOPLEFT", nav, "TOPRIGHT", 8, 0)
+    content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 34)
+    Flat(content, C.panel, C.soft)
+    p.content = content
+
+    local cIconBorder = CreateFrame("Frame", nil, content, "BackdropTemplate")
+    cIconBorder:SetSize(42, 42)
+    cIconBorder:SetPoint("TOPLEFT", 10, -10)
+    cIconBorder:SetBackdrop({ edgeFile = WHITE, edgeSize = 1 })
+    cIconBorder:SetBackdropBorderColor(C.soft[1] * 2, C.soft[2] * 2, C.soft[3] * 2, 1)
+    p.cIcon = cIconBorder:CreateTexture(nil, "ARTWORK")
+    p.cIcon:SetPoint("TOPLEFT", 1, -1)
+    p.cIcon:SetPoint("BOTTOMRIGHT", -1, 1)
+    p.cIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+
+    p.cTitle = Font(content, "GameFontNormalLarge", 17, C.title)
+    p.cTitle:SetPoint("TOPLEFT", cIconBorder, "TOPRIGHT", 10, -3)
+    p.cSub = Font(content, "GameFontHighlightSmall", 12, C.muted)
+    p.cSub:SetPoint("BOTTOMLEFT", cIconBorder, "BOTTOMRIGHT", 10, 3)
+    p.cSub:SetPoint("RIGHT", content, "RIGHT", -12, 0)
+    p.cSub:SetWordWrap(false)
+
+    p.cInfo = Font(content, "GameFontHighlight", 12, C.text)
+    p.cInfo:SetPoint("TOPLEFT", cIconBorder, "BOTTOMLEFT", 0, -9)
+    p.cInfo:SetWidth(CONTENT_W - 24)
+    p.cInfo:SetSpacing(3)
+
+    p.divider = content:CreateTexture(nil, "ARTWORK")
+    p.divider:SetHeight(1)
+    p.divider:SetColorTexture(C.border[1], C.border[2], C.border[3], 0.5)
+
+    p.rowScroll = CreateScroll(content, ROWS_W + 8)
+
+    p.empty = Font(content, "GameFontHighlight", 13, C.muted)
+    p.empty:SetJustifyH("CENTER")
+
+    local act = CreateFrame("Button", nil, content, "BackdropTemplate")
+    act:SetSize(150, 22)
+    act:SetPoint("TOPRIGHT", -10, -10)
+    Flat(act, C.tab, C.border)
+    act.text = Font(act, "GameFontNormalSmall", 11, C.title)
+    act.text:SetPoint("CENTER")
+    act.text:SetJustifyH("CENTER")
+    act:SetScript("OnEnter", function(self)
+        self:SetBackdropColor(C.sel[1], C.sel[2], C.sel[3], C.sel[4])
+        if self.tip then
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+            GameTooltip:SetText(self.text:GetText())
+            GameTooltip:AddLine(self.tip, 1, 1, 1, true)
+            GameTooltip:Show()
+        end
+    end)
+    act:SetScript("OnLeave", function(self)
+        self:SetBackdropColor(C.tab[1], C.tab[2], C.tab[3], C.tab[4])
+        GameTooltip:Hide()
+    end)
+    act:Hide()
+    p.action = act
+    return p
 end
 
 function UI:Create()
@@ -377,6 +555,19 @@ function UI:Create()
     self.sourceIcon = srcBtn.tex
     srcBtn:SetScript("OnClick", function(self) UI:ToggleMenu("source", self) end)
     srcBtn:SetScript("OnEnter", function(self)
+        local cons = UI.lists and UI.lists[ns.db.section] and ns:GetList(ns.db.section)
+        if cons then
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+            GameTooltip:SetText("Source: " .. ns.SOURCE_BY_KEY[cons.source].name)
+            GameTooltip:AddLine(cons.credit, 0.8, 0.8, 0.8)
+            GameTooltip:AddLine(cons.url, 0.55, 0.55, 0.55, true)
+            if cons.source ~= ns:GetSourceKey() then
+                GameTooltip:AddLine(ns.SOURCE_BY_KEY[ns:GetSourceKey()].name .. " has no " .. ns.spec.name .. " " .. ns.db.section .. " list yet.", 1, 0.5, 0.4, true)
+            end
+            GameTooltip:AddLine("Click to choose the guide the lists come from.", 1, 1, 1, true)
+            GameTooltip:Show()
+            return
+        end
         local src, guide = ns:GetSource(), ns:GetGuide()
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
         GameTooltip:SetText("Source: " .. src.name)
@@ -434,16 +625,46 @@ function UI:Create()
     phaseBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
     self.phaseBtn = phaseBtn
 
+    -- Section rail (left) ---------------------------------------------------
+    local rail = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    rail:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -64)
+    rail:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 12, 34)
+    rail:SetWidth(RAIL_W)
+    Flat(rail, C.panel, C.soft)
+    self.sections = {}
+    local y, prevSoon = 4, false
+    for i, def in ipairs(SECTIONS) do
+        if def.soon and not prevSoon and i > 1 then
+            -- thin divider between the working sections and the coming-soon ones
+            local line = rail:CreateTexture(nil, "ARTWORK")
+            line:SetHeight(1)
+            line:SetPoint("TOPLEFT", rail, "TOPLEFT", 10, -(y + 4))
+            line:SetPoint("TOPRIGHT", rail, "TOPRIGHT", -10, -(y + 4))
+            line:SetColorTexture(C.border[1], C.border[2], C.border[3], 0.4)
+            y = y + 9
+        end
+        prevSoon = def.soon and true or false
+        local b = SectionButton(rail, def)
+        b:SetPoint("TOP", rail, "TOP", 0, -y)
+        self.sections[i] = b
+        y = y + SECTION_H + 2
+    end
+
+    -- Gear section: sub-tabs, toggle, nav list and content all live in one pane
+    local gear = CreateFrame("Frame", nil, f)
+    gear:SetAllPoints(f)
+    self.gearPane = gear
+
     -- Tabs ----------------------------------------------------------------
     self.tabs = {}
     for i, def in ipairs(TABS) do
-        local b = TabButton(f, def)
-        b:SetPoint("TOPLEFT", f, "TOPLEFT", 12 + (i - 1) * 130, -64)
+        local b = TabButton(gear, def)
+        b:SetPoint("TOPLEFT", f, "TOPLEFT", LEFT + (i - 1) * 130, -64)
         self.tabs[i] = b
     end
 
     -- "Top picks only" toggle (activity tab)
-    local toggle = CreateFrame("Button", nil, f)
+    local toggle = CreateFrame("Button", nil, gear)
     toggle:SetSize(170, 22)
     toggle:SetPoint("TOPRIGHT", f, "TOPRIGHT", -14, -66)
     local box = CreateFrame("Frame", nil, toggle, "BackdropTemplate")
@@ -471,55 +692,45 @@ function UI:Create()
     toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
     self.toggle = toggle
 
-    -- Left navigation -------------------------------------------------------
-    local nav = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    nav:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -96)
-    nav:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 12, 34)
-    nav:SetWidth(NAV_W)
-    Flat(nav, C.panel, C.soft)
-    self.navScroll = CreateScroll(nav, NAV_W - 10)
-    self.navScroll:SetPoint("TOPLEFT", 4, -4)
-    self.navScroll:SetPoint("BOTTOMRIGHT", -4, 4)
-    self.navButtons = {}
+    -- Gear list: nav + content ------------------------------------------------
+    self.gear = ListPane(gear, f, -96)
 
-    -- Content -----------------------------------------------------------------
-    local content = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    content:SetPoint("TOPLEFT", nav, "TOPRIGHT", 8, 0)
-    content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 34)
-    Flat(content, C.panel, C.soft)
-    self.content = content
+    -- List sections (Consumables, Enchants) ------------------------------------
+    self.lists = {}
+    for kind in pairs(LIST_KINDS) do
+        local holder = CreateFrame("Frame", nil, f)
+        holder:SetAllPoints(f)
+        holder:Hide()
+        local ls = { frame = holder, p = ListPane(holder, f, -64) }
+        self.lists[kind] = ls
 
-    local cIconBorder = CreateFrame("Frame", nil, content, "BackdropTemplate")
-    cIconBorder:SetSize(42, 42)
-    cIconBorder:SetPoint("TOPLEFT", 10, -10)
-    cIconBorder:SetBackdrop({ edgeFile = WHITE, edgeSize = 1 })
-    cIconBorder:SetBackdropBorderColor(C.soft[1] * 2, C.soft[2] * 2, C.soft[3] * 2, 1)
-    self.cIcon = cIconBorder:CreateTexture(nil, "ARTWORK")
-    self.cIcon:SetPoint("TOPLEFT", 1, -1)
-    self.cIcon:SetPoint("BOTTOMRIGHT", -1, 1)
-    self.cIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-
-    self.cTitle = Font(content, "GameFontNormalLarge", 17, C.title)
-    self.cTitle:SetPoint("TOPLEFT", cIconBorder, "TOPRIGHT", 10, -3)
-    self.cSub = Font(content, "GameFontHighlightSmall", 12, C.muted)
-    self.cSub:SetPoint("BOTTOMLEFT", cIconBorder, "BOTTOMRIGHT", 10, 3)
-    self.cSub:SetPoint("RIGHT", content, "RIGHT", -12, 0)
-    self.cSub:SetWordWrap(false)
-
-    self.cInfo = Font(content, "GameFontHighlight", 12, C.text)
-    self.cInfo:SetPoint("TOPLEFT", cIconBorder, "BOTTOMLEFT", 0, -9)
-    self.cInfo:SetWidth(CONTENT_W - 24)
-    self.cInfo:SetSpacing(3)
-
-    self.divider = content:CreateTexture(nil, "ARTWORK")
-    self.divider:SetHeight(1)
-    self.divider:SetColorTexture(C.border[1], C.border[2], C.border[3], 0.5)
-
-    self.rowScroll = CreateScroll(content, ROWS_W + 8)
-    self.rows = {}
-
-    self.empty = Font(content, "GameFontHighlight", 13, C.muted)
-    self.empty:SetJustifyH("CENTER")
+        -- shown instead of the list while the spec has no list of this kind yet
+        local none = CreateFrame("Frame", nil, holder, "BackdropTemplate")
+        none:SetPoint("TOPLEFT", f, "TOPLEFT", LEFT, -64)
+        none:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 34)
+        Flat(none, C.panel, C.soft)
+        none:Hide()
+        ls.none = none
+        local cb = CreateFrame("Frame", nil, none, "BackdropTemplate")
+        cb:SetSize(54, 54)
+        cb:SetPoint("CENTER", 0, 60)
+        cb:SetBackdrop({ edgeFile = WHITE, edgeSize = 1 })
+        cb:SetBackdropBorderColor(C.border[1], C.border[2], C.border[3], 1)
+        local ci = cb:CreateTexture(nil, "ARTWORK")
+        ci:SetPoint("TOPLEFT", 1, -1)
+        ci:SetPoint("BOTTOMRIGHT", -1, 1)
+        ci:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        ci:SetTexture(SECTION_BY_KEY[kind].icon)
+        local ct = Font(none, "GameFontNormalLarge", 18, C.title)
+        ct:SetPoint("TOP", cb, "BOTTOM", 0, -12)
+        ct:SetJustifyH("CENTER")
+        ct:SetText(SECTION_BY_KEY[kind].label)
+        ls.noneText = Font(none, "GameFontHighlight", 13, C.muted)
+        ls.noneText:SetPoint("TOP", ct, "BOTTOM", 0, -10)
+        ls.noneText:SetWidth(420)
+        ls.noneText:SetJustifyH("CENTER")
+        ls.noneText:SetSpacing(3)
+    end
 
     -- Footer ------------------------------------------------------------------
     self.footLeft = Font(f, "GameFontHighlightSmall", 11, C.dim)
@@ -527,7 +738,6 @@ function UI:Create()
     self.footRight = Font(f, "GameFontHighlightSmall", 11, C.dim)
     self.footRight:SetPoint("BOTTOMRIGHT", -16, 13)
     self.footRight:SetJustifyH("RIGHT")
-    self.footRight:SetText("Shift-click: link  -  Ctrl-click: try on  -  /codex help")
 
     -- Live updates only while the window is open
     local ev = CreateFrame("Frame")
@@ -557,9 +767,20 @@ function UI:MenuEntries(kind)
                 pick = function() ns:SetSpec(spec.key) end })
         end
     else
+        -- in a list section (Consumables, Enchants) the sources are judged by that section's lists
+        local kind = UI.lists and UI.lists[ns.db.section] and ns.db.section
         local shown = ns:GetSource()
+        if kind then
+            local list = ns:GetList(kind)
+            shown = list and ns.SOURCE_BY_KEY[list.source] or nil
+        end
         for _, src in ipairs(ns.SOURCES) do
-            local has = ns.spec.guides[src.key] ~= nil
+            local has
+            if kind then
+                has = ns.spec.lists and ns.spec.lists[kind] and ns.spec.lists[kind][src.key] ~= nil
+            else
+                has = ns.spec.guides[src.key] ~= nil
+            end
             tinsert(out, { icon = src.logo, text = src.name .. (has and "" or Color(C.dim, "  (no guide)")),
                 on = src == shown, off = not has, pick = function() ns:SetSource(src.key) end })
         end
@@ -713,15 +934,16 @@ function UI:Select(key)
     if tab == "slot" then ns.db.slot = key elseif tab == "act" then ns.db.act = key else ns.db.set = key end
 end
 
-function UI:BuildNav(entries)
-    local child, selected = self.navScroll.child, self:SelectedKey()
+-- p = a ListPane; entries = { { key, label, icon, badge, star } or { header = "..." } }
+function UI:BuildNav(p, entries, selected, onPick)
+    local child = p.navScroll.child
     local y, n = 0, 0
     for _, e in ipairs(entries) do
         n = n + 1
-        local b = self.navButtons[n]
+        local b = p.navButtons[n]
         if not b then
-            b = NavButton(child, self.navScroll)
-            self.navButtons[n] = b
+            b = NavButton(child, p.navScroll)
+            p.navButtons[n] = b
         end
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -y)
@@ -744,7 +966,7 @@ function UI:BuildNav(entries)
             b.onClick = nil
         else
             b.icon:Show()
-            b.icon:SetTexture(e.icon)
+            b.icon:SetTexture(e.icon or QUESTION)
             b.text:ClearAllPoints()
             b.text:SetPoint("LEFT", b.icon, "RIGHT", 7, 0)
             b.text:SetPoint("RIGHT", b.star, "LEFT", -4, 0)
@@ -759,62 +981,113 @@ function UI:BuildNav(entries)
             b:EnableMouse(true)
             b.key = e.key
             b.onClick = function(self)
-                UI:Select(self.key)
+                onPick(self.key)
                 UI:Refresh(true)
             end
         end
         b:Show()
         y = y + NAV_H + 1
     end
-    for i = n + 1, #self.navButtons do self.navButtons[i]:Hide() end
+    for i = n + 1, #p.navButtons do p.navButtons[i]:Hide() end
     child:SetHeight(max(y, 1))
 end
 
+-- First selectable key of a nav list, and whether `sel` is one of its keys.
+local function NavCheck(entries, sel)
+    local first, valid
+    for _, e in ipairs(entries) do
+        if e.key then
+            first = first or e.key
+            if e.key == sel then valid = true end
+        end
+    end
+    return first, valid
+end
+UI.NavCheck = NavCheck
+
 ---------------------------------------------------------------------------
--- Content per tab
+-- Content panel
 ---------------------------------------------------------------------------
-function UI:SetHeader(icon, title, sub, info)
-    self.cIcon:SetTexture(icon or QUESTION)
-    self.cTitle:SetText(title or "")
-    self.cSub:SetText(sub or "")
-    self.cInfo:SetText(info or "")
-    local infoH = (info and info ~= "") and (self.cInfo:GetStringHeight() + 10) or 0
+function UI:SetHeader(p, icon, title, sub, info)
+    p.cIcon:SetTexture(icon or QUESTION)
+    p.cTitle:SetText(title or "")
+    p.cSub:SetText(sub or "")
+    p.cInfo:SetText(info or "")
+    local infoH = (info and info ~= "") and (p.cInfo:GetStringHeight() + 10) or 0
     local top = 10 + 42 + infoH + 8
-    self.divider:ClearAllPoints()
-    self.divider:SetPoint("TOPLEFT", self.content, "TOPLEFT", 10, -top)
-    self.divider:SetPoint("TOPRIGHT", self.content, "TOPRIGHT", -10, -top)
-    self.rowScroll:ClearAllPoints()
-    self.rowScroll:SetPoint("TOPLEFT", self.content, "TOPLEFT", 8, -(top + 8))
-    self.rowScroll:SetPoint("BOTTOMRIGHT", self.content, "BOTTOMRIGHT", -8, 8)
+    p.divider:ClearAllPoints()
+    p.divider:SetPoint("TOPLEFT", p.content, "TOPLEFT", 10, -top)
+    p.divider:SetPoint("TOPRIGHT", p.content, "TOPRIGHT", -10, -top)
+    p.rowScroll:ClearAllPoints()
+    p.rowScroll:SetPoint("TOPLEFT", p.content, "TOPLEFT", 8, -(top + 8))
+    p.rowScroll:SetPoint("BOTTOMRIGHT", p.content, "BOTTOMRIGHT", -8, 8)
 end
 
--- lineFn(rec) -> source line; rightFn(rec) -> lower-right text, tooltip enchant (both optional)
+local HEAD_H = 22
+
+-- list = records and { head = "sub-heading" } entries; fill(row, rec) paints one item row.
+function UI:SetRows(p, list, fill, emptyText)
+    local child = p.rowScroll.child
+    local y, nr, nh, items = 0, 0, 0, 0
+    for _, rec in ipairs(list) do
+        if rec.head then
+            nh = nh + 1
+            local h = p.heads[nh]
+            if not h then
+                h = Font(child, "GameFontNormal", 12, C.title)
+                h:SetWidth(ROWS_W - 8)
+                h:SetWordWrap(false)
+                h.line = child:CreateTexture(nil, "ARTWORK")
+                h.line:SetHeight(1)
+                h.line:SetColorTexture(C.border[1], C.border[2], C.border[3], 0.35)
+                p.heads[nh] = h
+            end
+            if y > 0 then y = y + 4 end
+            h:ClearAllPoints()
+            h:SetPoint("TOPLEFT", child, "TOPLEFT", 4, -(y + 4))
+            h:SetText(rec.head)
+            h.line:ClearAllPoints()
+            h.line:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(y + HEAD_H - 3))
+            h.line:SetPoint("TOPRIGHT", child, "TOPLEFT", ROWS_W, -(y + HEAD_H - 3))
+            h:Show()
+            h.line:Show()
+            y = y + HEAD_H
+        else
+            nr = nr + 1
+            items = items + 1
+            local r = p.rows[nr]
+            if not r then
+                r = ItemRow(child, p.rowScroll)
+                p.rows[nr] = r
+            end
+            r:ClearAllPoints()
+            r:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -y)
+            fill(r, rec)
+            y = y + ROW_H + ROW_GAP
+        end
+    end
+    for i = nr + 1, #p.rows do p.rows[i]:Hide() end
+    for i = nh + 1, #p.heads do p.heads[i]:Hide() p.heads[i].line:Hide() end
+    child:SetHeight(max(y, 1))
+    if items == 0 and emptyText then
+        p.empty:ClearAllPoints()
+        p.empty:SetPoint("TOP", p.rowScroll, "TOP", 0, -40)
+        p.empty:SetText(emptyText)
+        p.empty:Show()
+    else
+        p.empty:Hide()
+    end
+end
+
+-- Gear rows: lineFn(rec) -> source line; rightFn(rec) -> lower-right text, tooltip enchant (both optional)
 local function SetChips(rec) return ns.SetNames(rec, true) end
 
-function UI:SetRows(list, lineFn, rightFn, emptyText)
-    local child = self.rowScroll.child
-    for i, rec in ipairs(list) do
-        local r = self.rows[i]
-        if not r then
-            r = ItemRow(child, self.rowScroll)
-            self.rows[i] = r
-        end
-        r:ClearAllPoints()
-        r:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(i - 1) * (ROW_H + ROW_GAP))
+function UI:SetGearRows(list, lineFn, rightFn, emptyText)
+    self:SetRows(self.gear, list, function(r, rec)
         local right, enchant
         if rightFn then right, enchant = rightFn(rec) end
         FillRow(r, rec, lineFn(rec), right, enchant)
-    end
-    for i = #list + 1, #self.rows do self.rows[i]:Hide() end
-    child:SetHeight(max(#list * (ROW_H + ROW_GAP), 1))
-    if #list == 0 and emptyText then
-        self.empty:ClearAllPoints()
-        self.empty:SetPoint("TOP", self.rowScroll, "TOP", 0, -40)
-        self.empty:SetText(emptyText)
-        self.empty:Show()
-    else
-        self.empty:Hide()
-    end
+    end, emptyText)
 end
 
 local function EnchantLine(phase, slot)
@@ -850,8 +1123,8 @@ function UI:ShowSlot(slot, phase, idx)
     if phase.tips and phase.tips[slot] then tinsert(lines, Color(C.muted, phase.tips[slot])) end
 
     local label = ns.SlotLabel(slot)
-    self:SetHeader(ns.SlotIcon(slot), label, #list .. " options, best first", table.concat(lines, "\n"))
-    self:SetRows(list, function(rec) return ns.SourceText(rec.src) end, SetChips)
+    self:SetHeader(self.gear, ns.SlotIcon(slot), label, #list .. " options, best first", table.concat(lines, "\n"))
+    self:SetGearRows(list, function(rec) return ns.SourceText(rec.src) end, SetChips)
 end
 
 function UI:ShowActivity(act, phase, idx)
@@ -873,8 +1146,8 @@ function UI:ShowActivity(act, phase, idx)
         Color({ 1, 0.5, 0 }, "BiS or used in a gear set"))
     if here then info = info .. "  " .. Color({ 0.4, 1, 0.4 }, "You are here.") end
 
-    self:SetHeader(all[1] and ns.GetItemIcon(all[1].id) or QUESTION, act, sub, info)
-    self:SetRows(list, function(rec)
+    self:SetHeader(self.gear, all[1] and ns.GetItemIcon(all[1].id) or QUESTION, act, sub, info)
+    self:SetGearRows(list, function(rec)
         local s = Color(C.text, ns.SlotLabel(rec.slot)) .. "  -  " .. ns.SourceShort(rec.src)
         if rec.side then s = s .. Color({ 1, 0.45, 0.45 }, "  (" .. rec.side .. ")") end
         return s
@@ -907,14 +1180,345 @@ function UI:ShowSet(key, phase, idx)
     local info = set.desc .. "\n"
     if phase.caps then info = info .. Color(C.muted, phase.caps) .. "\n" end
     info = info .. Color(C.title, "Wearing ") .. have .. " / " .. total .. " pieces of this set."
-    self:SetHeader(set.icon, Color(set.color, set.name) .. Color(C.title, " set"), phase.name .. " - " .. phase.sub, info)
+    self:SetHeader(self.gear, set.icon, Color(set.color, set.name) .. Color(C.title, " set"), phase.name .. " - " .. phase.sub, info)
     local ench = set.enchants or {}
-    self:SetRows(list, function(rec)
+    self:SetGearRows(list, function(rec)
         return Color(C.text, ns.SlotLabel(rec.slot)) .. "  -  " .. ns.SourceText(rec.src)
     end, function(rec)
         local e = ench[rec.slot]
         if e then return Color({ 0.6, 0.85, 1 }, e), e end
     end)
+end
+
+---------------------------------------------------------------------------
+-- List sections (Consumables, Enchants): groups of categories, rows of items or enchanting spells
+---------------------------------------------------------------------------
+local CHECKLIST_ICON = "Interface\\Icons\\INV_Misc_Note_01"
+
+-- Records of one category (built once): data entry -> { id, isSpell, name, tier, type, note, effect, level, label, cat }
+local function CatRecs(cat, group)
+    if cat._recs then return cat._recs end
+    local out = {}
+    for _, e in ipairs(cat.items) do
+        tinsert(out, { id = e[1], name = e[2], tier = e[3], isSpell = e.spell, type = e.type, note = e.note,
+            effect = e.effect, level = e.level, label = e.label, cat = cat, group = group })
+    end
+    cat._recs = out
+    return out
+end
+
+local function RecIcon(rec)
+    if rec.isSpell then return ns.GetSpellIcon(rec.id) or QUESTION end
+    local _, _, _, _, _, _, _, _, _, icon = ns.GetItemInfo(rec.id)
+    return icon or ns.GetItemIcon(rec.id) or QUESTION
+end
+
+-- name, r, g, b
+local function RecName(rec)
+    if rec.isSpell then
+        local r, g, b = ns.QualityColor(1)
+        return ns.GetSpellName(rec.id) or rec.name, r, g, b
+    end
+    local name, _, quality = ns.GetItemInfo(rec.id)
+    if not name then ns.RequestItem(rec.id) end
+    local r, g, b = ns.QualityColor(quality)
+    return name or rec.name, r, g, b
+end
+
+-- The entry of an enchant slot's list that is the enchant you wear, judged by the tooltip text the game shows
+-- for it ("Crusader", "+5 Agility") against the entry's name ("Enchant Weapon - Crusader") or effect ("+5 Agility").
+local function EnchantKey(s)
+    s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s*%b()", "")
+    return (s:lower():gsub("^%s+", ""):gsub("%s+$", ""))
+end
+local function EnchantMatch(recs, enchantName)
+    local want = EnchantKey(enchantName)
+    if want == "" then return nil end
+    for _, rec in ipairs(recs) do
+        local name = EnchantKey(rec.name or "")
+        if name == want or name:sub(-(#want + 2)) == "- " .. want
+            or (rec.effect and EnchantKey(rec.effect) == want) then
+            return rec
+        end
+    end
+end
+
+-- The player's raid checklist: every starred consumable of the list (each item once), by category.
+-- have = how many of them are in your bags.
+local function ChecklistRecs(list)
+    local rows, seen, have, total = {}, {}, 0, 0
+    for _, group in ipairs(list.groups) do
+        for _, cat in ipairs(group.cats) do
+            local headDone = false
+            for _, rec in ipairs(CatRecs(cat, group)) do
+                if not rec.isSpell and not seen[rec.id] and ns:IsChecklisted(list, rec.id) then
+                    seen[rec.id] = true
+                    if not headDone then
+                        tinsert(rows, { head = cat.label .. "  " .. Color(C.dim, group.label .. (cat.limit and ("  -  " .. cat.limit) or "")) })
+                        headDone = true
+                    end
+                    tinsert(rows, rec)
+                    total = total + 1
+                    if ns.ItemCounts(rec.id) > 0 then have = have + 1 end
+                end
+            end
+        end
+    end
+    return rows, have, total
+end
+
+_G.StaticPopupDialogs = _G.StaticPopupDialogs or {}
+_G.StaticPopupDialogs.CODEXOFBATTLE_RESET_CHECKLIST = {
+    text = "Reset your Raid Checklist to the guide's highly important picks?",
+    button1 = _G.YES or "Yes",
+    button2 = _G.NO or "No",
+    OnAccept = function()
+        ns:ResetChecklist(ns.spec)
+        UI:Refresh(false)
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+function UI:ToggleChecklist(rec)
+    local list = ns:GetList("consumables")
+    if not list or not rec then return end
+    ns:SetChecklisted(list, rec.id, not ns:IsChecklisted(list, rec.id))
+    self:Refresh(false)
+end
+
+local STAR = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
+
+-- Star in the lower-right corner of a consumable row: on / off the raid checklist.
+local function StarButton(r)
+    local b = CreateFrame("Button", nil, r)
+    b:SetSize(18, 18)
+    b:SetPoint("BOTTOMRIGHT", -7, 4)
+    b.tex = b:CreateTexture(nil, "ARTWORK")
+    b.tex:SetAllPoints()
+    b.tex:SetTexture(STAR)
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetTexture(STAR)
+    hl:SetBlendMode("ADD")
+    hl:SetAlpha(0.5)
+    b:SetScript("OnClick", function() UI:ToggleChecklist(r.rec) end)
+    b:SetScript("OnEnter", function(self)
+        local on = r.list and r.rec and ns:IsChecklisted(r.list, r.rec.id)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(on and "On your Raid Checklist" or "Not on your Raid Checklist")
+        GameTooltip:AddLine(on and "Click to remove it." or "Click to add it.", 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    r.starBtn = b
+    return b
+end
+
+local function ListTooltip(row)
+    local rec = row.rec
+    if not rec then return end
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    if rec.isSpell then
+        if GameTooltip.SetSpellByID then GameTooltip:SetSpellByID(rec.id) else GameTooltip:SetHyperlink("spell:" .. rec.id) end
+    elseif GameTooltip.SetItemByID then
+        GameTooltip:SetItemByID(rec.id)
+    else
+        GameTooltip:SetHyperlink("item:" .. rec.id)
+    end
+    local r, g, b = ns.ConsTierColor(rec.tier)
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddDoubleLine(ns.spec.name .. " - " .. rec.cat.label, ns.ConsTierLabel(rec), 1, 0.8, 0.33, r, g, b)
+    if rec.type then GameTooltip:AddLine(rec.type, 0.8, 0.8, 0.8, true) end
+    if rec.effect then GameTooltip:AddLine(rec.effect, 1, 1, 1, true) end
+    if rec.note then GameTooltip:AddLine(rec.note, 0.8, 0.8, 0.8, true) end
+    if rec.cat.limit then GameTooltip:AddLine(rec.cat.limit, 0.6, 0.85, 1) end
+    if not rec.isSpell then
+        local bags, bank = ns.ItemCounts(rec.id)
+        GameTooltip:AddLine(format("You have %d in your bags, %d in the bank.", bags, bank), 1, 1, 1)
+    end
+    GameTooltip:AddLine("Shift-click: link in chat", 0.5, 0.5, 0.5)
+    GameTooltip:Show()
+end
+
+-- list = the consumables list when the row gets a checklist star (nil for enchants).
+local function FillListRow(r, rec, showType, list)
+    r.rec = rec
+    r.list = list
+    r.enchant = nil
+    local name, qr, qg, qb = RecName(rec)
+    r.icon:SetTexture(RecIcon(rec))
+    r.iconFrame:SetBackdropBorderColor(qr, qg, qb, 0.9)
+    r.name:SetText(name)
+    r.name:SetTextColor(qr, qg, qb)
+
+    local parts = {}
+    if showType and rec.type then tinsert(parts, Color(C.text, rec.type)) end
+    if rec.effect then tinsert(parts, rec.effect) end
+    if rec.note then tinsert(parts, Color(C.dim, rec.note)) end
+    r.src:SetText(table.concat(parts, "  -  "))
+
+    if list and not rec.isSpell then
+        local b = r.starBtn or StarButton(r)
+        local on = ns:IsChecklisted(list, rec.id)
+        b.tex:SetDesaturated(not on)
+        b.tex:SetAlpha(on and 1 or 0.3)
+        b:Show()
+        r.sets:SetText("      ") -- keeps the second line clear of the star
+    else
+        if r.starBtn then r.starBtn:Hide() end
+        r.sets:SetText("")
+    end
+
+    local cr, cg, cb = ns.ConsTierColor(rec.tier)
+    r.rankText:SetText(ns.ConsTierLabel(rec))
+    r.rankText:SetTextColor(cr, cg, cb)
+    r.rank:SetWidth(r.rankText:GetStringWidth() + 14)
+    r.rank:SetBackdropColor(cr * 0.22, cg * 0.22, cb * 0.22, 0.9)
+    r.rank:SetBackdropBorderColor(cr, cg, cb, 0.75)
+
+    local bags, bank = 0, 0
+    if not rec.isSpell then bags, bank = ns.ItemCounts(rec.id) end
+    local status = {}
+    if bags > 0 then tinsert(status, "|cff40ff40" .. bags .. " in bags|r") end
+    if bank > 0 then tinsert(status, "|cffb0a080" .. bank .. " in bank|r") end
+    r.status:SetText(table.concat(status, "  "))
+    r.check:SetShown(bags > 0)
+
+    r.tooltipFn = ListTooltip
+    r.isTop = rec.tier == "high" or rec.tier == "pick"
+    local bg = r.isTop and C.rowTop or C.row
+    r:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
+    r:SetBackdropBorderColor(C.soft[1], C.soft[2], C.soft[3], 1)
+    r:Show()
+end
+
+function UI:ListNavEntries(list)
+    local out = {}
+    if list.kind == "consumables" then
+        local _, have, total = ChecklistRecs(list)
+        tinsert(out, { header = "Your raid" })
+        tinsert(out, { key = "checklist", label = "Raid Checklist", icon = CHECKLIST_ICON,
+            badge = have .. "/" .. total, star = total > 0 and have == total })
+    end
+    for _, group in ipairs(list.groups) do
+        tinsert(out, { header = group.label })
+        for _, cat in ipairs(group.cats) do
+            local recs = CatRecs(cat, group)
+            local e = { key = cat.key, label = cat.label, icon = recs[1] and RecIcon(recs[1]) }
+            if cat.gear then
+                -- enchant slots: the slot icon, and whether what you wear there is enchanted
+                e.icon = ns.SlotIcon(cat.gear)
+                local link, enchanted = ns.SlotEnchant(cat.gear)
+                if not link then e.badge = Color(C.dim, "-")
+                elseif enchanted then e.star = true
+                else e.badge = "|cffff6050none|r" end
+            else
+                local have = 0
+                for _, rec in ipairs(recs) do
+                    if not rec.isSpell then
+                        local bags, bank = ns.ItemCounts(rec.id)
+                        if bags + bank > 0 then have = have + 1 end
+                    end
+                end
+                e.badge = have > 0 and ("|cff40ff40" .. have .. "|r") or ""
+            end
+            tinsert(out, e)
+        end
+    end
+    return out
+end
+
+function UI:ShowList(kind, resetScroll)
+    local ls, list = self.lists[kind], ns:GetList(kind)
+    local p, dbKey, label = ls.p, LIST_KINDS[kind].db, string.lower(SECTION_BY_KEY[kind].label)
+    local hasList = list ~= nil
+    p.nav:SetShown(hasList)
+    p.content:SetShown(hasList)
+    ls.none:SetShown(not hasList)
+    self.footRight:SetText("Shift-click: link  -  /codex help")
+
+    if not hasList then
+        local src = ns:GetSource()
+        self.sourceIcon:SetTexture(src.logo)
+        self.subtitle:SetText(ns.spec.name .. "  -  " .. label)
+        self.footLeft:SetText("")
+        ls.noneText:SetText("No " .. label .. " list for " .. Color(C.text, ns.spec.name) .. " in any source yet.")
+        return
+    end
+
+    local src = ns.SOURCE_BY_KEY[list.source]
+    self.sourceIcon:SetTexture(src.logo)
+    self.subtitle:SetText(ns.spec.name .. "  -  " .. Color(src.color, src.name) .. " guide  -  " .. label)
+    self.footLeft:SetText("Source: " .. (list.credit or src.name))
+
+    local entries = self:ListNavEntries(list)
+    local first, valid = NavCheck(entries, ns.db[dbKey])
+    if not valid then ns.db[dbKey] = first end
+    self:BuildNav(p, entries, ns.db[dbKey], function(key) ns.db[dbKey] = key end)
+
+    local sel = ns.db[dbKey]
+    local starList = kind == "consumables" and list or nil
+    p.action:Hide()
+    if sel == "checklist" and starList then
+        local rows, have, total = ChecklistRecs(list)
+        local info = "Click the star on any consumable to add it here or take it off. It starts with the guide's "
+            .. "highly important raid buffs.\n" .. Color(C.title, "In your bags: ") .. have .. " / " .. total
+            .. " consumables on your checklist."
+        self:SetHeader(p, CHECKLIST_ICON, "Raid Checklist", "What you bring to the raid", info)
+        self:SetRows(p, rows, function(r, rec) FillListRow(r, rec, true, starList) end,
+            "Your checklist is empty. Click the star on any consumable to add it.")
+        p.action.text:SetText("Reset to guide picks")
+        p.action.tip = "Put back the guide's highly important raid buffs and drop your own changes."
+        p.action:SetScript("OnClick", function() _G.StaticPopup_Show("CODEXOFBATTLE_RESET_CHECKLIST") end)
+        p.action:Show()
+    end
+    for _, group in ipairs(list.groups) do
+        for _, cat in ipairs(group.cats) do
+            if cat.key == sel then
+                local recs, rows, lastType = CatRecs(cat, group), {}, nil
+                for _, rec in ipairs(recs) do
+                    if rec.type and rec.type ~= lastType then
+                        tinsert(rows, { head = rec.type })
+                        lastType = rec.type
+                    end
+                    tinsert(rows, rec)
+                end
+                local sub = group.label .. (cat.limit and ("  -  " .. cat.limit) or "")
+                local info, icon = cat.info or group.note, recs[1] and RecIcon(recs[1])
+                if cat.gear then
+                    icon = ns.SlotIcon(cat.gear)
+                    local link, enchanted = ns.SlotEnchant(cat.gear)
+                    local wearing = Color(C.title, "Wearing  ")
+                    if not link then
+                        wearing = wearing .. Color(C.dim, "nothing")
+                    elseif not enchanted then
+                        wearing = wearing .. link .. "  |cffff6050not enchanted|r"
+                    else
+                        local name = ns.EnchantName(link)
+                        wearing = wearing .. link .. "\n" .. Color(C.title, "Enchant  ")
+                            .. "|cff40ff40" .. (name or "enchanted") .. "|r"
+                        local match = name and EnchantMatch(recs, name)
+                        if match then
+                            wearing = wearing .. Color(C.muted, "  -  on this list: ")
+                                .. Color({ ns.ConsTierColor(match.tier) }, (RecName(match)))
+                                .. Color(C.muted, " (" .. ns.ConsTierLabel(match) .. ")")
+                        end
+                    end
+                    info = wearing .. "\n" .. Color(C.muted, info or "")
+                end
+                self:SetHeader(p, icon, cat.label, sub, info)
+                self:SetRows(p, rows, function(r, rec) FillListRow(r, rec, false, starList) end)
+            end
+        end
+    end
+
+    if resetScroll then
+        p.rowScroll:SetVerticalScroll(0)
+        p.rowScroll:UpdateBar()
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -925,12 +1529,38 @@ function UI:Refresh(resetScroll)
     if not f or not f:IsShown() or not ns.spec then return end
     local phase, idx, tab = ns:GetPhase(), ns:GetIndex(), ns.db.tab
 
+    local def = SECTION_BY_KEY[ns.db.section]
+    if not def or def.soon then ns.db.section = "gear" end
+    local section = ns.db.section
+
     local src = ns:GetSource()
     self.specIcon:SetTexture(ns.spec.icon)
+    self.phaseBtn.text:SetText(phase.name .. " - " .. phase.sub)
+
+    for _, b in ipairs(self.sections) do
+        if not SECTION_BY_KEY[b.key].soon then
+            local on = b.key == section
+            b.bg:SetShown(on)
+            b.bar:SetShown(on)
+            local c = on and C.title or C.muted
+            b.text:SetTextColor(c[1], c[2], c[3])
+            local bc = on and C.title or C.border
+            b.border:SetBackdropBorderColor(bc[1], bc[2], bc[3], on and 1 or 0.6)
+        end
+    end
+    self.gearPane:SetShown(section == "gear")
+    for kind, ls in pairs(self.lists) do ls.frame:SetShown(section == kind) end
+    self.phaseBtn:SetShown(section == "gear")
+
+    if self.lists[section] then
+        self:ShowList(section, resetScroll)
+        return
+    end
+
     self.sourceIcon:SetTexture(src.logo)
     self.subtitle:SetText(ns.spec.name .. "  -  " .. Color(src.color, src.name) .. " guide  -  where to get your best items")
-    self.phaseBtn.text:SetText(phase.name .. " - " .. phase.sub)
     self.footLeft:SetText("Source: " .. (phase.source or src.name))
+    self.footRight:SetText("Shift-click: link  -  Ctrl-click: try on  -  /codex help")
 
     for _, b in ipairs(self.tabs) do
         local on = b.key == tab
@@ -945,13 +1575,7 @@ function UI:Refresh(resetScroll)
 
     local entries = self:NavEntries()
     -- make sure the selection is valid for this tab/phase
-    local sel, valid, first = self:SelectedKey(), false, nil
-    for _, e in ipairs(entries) do
-        if e.key then
-            first = first or e.key
-            if e.key == sel then valid = true end
-        end
-    end
+    local first, valid = NavCheck(entries, self:SelectedKey())
     if not valid then
         if tab == "act" then
             local here = ns:CurrentInstanceActivities()
@@ -960,22 +1584,33 @@ function UI:Refresh(resetScroll)
             self:Select(first)
         end
     end
-    self:BuildNav(entries)
+    self:BuildNav(self.gear, entries, self:SelectedKey(), function(key) UI:Select(key) end)
 
-    sel = self:SelectedKey()
+    local sel = self:SelectedKey()
     if tab == "slot" then self:ShowSlot(sel, phase, idx)
     elseif tab == "act" then self:ShowActivity(sel, phase, idx)
     else self:ShowSet(sel, phase, idx) end
 
     if resetScroll then
-        self.rowScroll:SetVerticalScroll(0)
-        self.rowScroll:UpdateBar()
+        self.gear.rowScroll:SetVerticalScroll(0)
+        self.gear.rowScroll:UpdateBar()
     end
 end
 
 function UI:Toggle()
     self:Create()
     if self.frame:IsShown() then self.frame:Hide() else self.frame:Show() end
+end
+
+-- Switch the top-level section (left rail); opens the window if it is closed.
+function UI:SetSection(key)
+    local def = SECTION_BY_KEY[key]
+    if not def or def.soon then return false end
+    ns.db.section = key
+    self:Create()
+    if self.menu then self.menu:Hide() end
+    if self.frame:IsShown() then self:Refresh(true) else self.frame:Show() end
+    return true
 end
 
 function UI:OpenHere()
@@ -985,6 +1620,7 @@ function UI:OpenHere()
         return
     end
     self:Create()
+    ns.db.section = "gear"
     ns.db.tab = "act"
     ns.db.act = acts[1]
     if self.frame:IsShown() then self:Refresh(true) else self.frame:Show() end

@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Codex of Battle
-## Notes: The warrior's codex: best-in-slot gear and where to get it, by slot or by dungeon/activity, for Protection, Arms and Fury - from Wowhead and Icy Veins. /codex or /cob
-## Version: 1.3.2
+## Notes: The warrior's codex: best-in-slot gear and where to get it, consumables with a raid checklist, and enchants, for Protection, Arms and Fury - from Wowhead and Icy Veins. /codex or /cob
+## Version: 1.4.0
 ## IconTexture: Interface\Icons\INV_Shield_06
 ## AddonCompartmentFunc: CodexOfBattle_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: CodexOfBattle_OnAddonCompartmentEnter
@@ -17,4 +17,16 @@ Data\Wowhead\WarriorFury.lua
 Data\IcyVeins\WarriorProtection.lua
 Data\IcyVeins\WarriorArms.lua
 Data\IcyVeins\WarriorFury.lua
+Data\Wowhead\WarriorProtectionConsumables.lua
+Data\Wowhead\WarriorProtectionEnchants.lua
+Data\Wowhead\WarriorArmsConsumables.lua
+Data\Wowhead\WarriorArmsEnchants.lua
+Data\Wowhead\WarriorFuryConsumables.lua
+Data\Wowhead\WarriorFuryEnchants.lua
+Data\IcyVeins\WarriorProtectionConsumables.lua
+Data\IcyVeins\WarriorArmsConsumables.lua
+Data\IcyVeins\WarriorFuryConsumables.lua
+Data\IcyVeins\WarriorProtectionEnchants.lua
+Data\IcyVeins\WarriorArmsEnchants.lua
+Data\IcyVeins\WarriorFuryEnchants.lua
 UI.lua
