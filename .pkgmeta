@@ -1,5 +1,10 @@
 package-as: CodexOfBattle
 
+# Release notes shown on CurseForge (otherwise the packager dumps the git log). Rewritten for every release.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 # Everything below stays in the repository but is left out of the addon zip.
 ignore:
   - assets
