@@ -418,6 +418,179 @@ end
 function ns:AddConsumables(specKey, sourceKey, list) self:AddList("consumables", specKey, sourceKey, list) end
 function ns:AddEnchants(specKey, sourceKey, list) self:AddList("enchants", specKey, sourceKey, list) end
 
+---------------------------------------------------------------------------
+-- Talent builds: Data/<Source>/Warrior<Spec>Talents.lua (format in the Wowhead Protection file),
+-- talents from the shared tree catalog in Data/Talents.lua (ns.TALENTS, keyed by spell id).
+---------------------------------------------------------------------------
+function ns:AddTalents(specKey, sourceKey, list)
+    for _, g in ipairs(list.groups) do
+        for _, b in ipairs(g.builds) do
+            b.group, b.ranks, b.split, b.total, b.levels = g, {}, { 0, 0, 0 }, 0, {}
+            for i = 1, #b.points, 2 do
+                local id, r = b.points[i], b.points[i + 1]
+                b.ranks[id] = r
+                b.total = b.total + r
+                local t = ns.TALENTS[id]
+                if t then b.split[t.tree] = b.split[t.tree] + r end
+            end
+            for i, id in ipairs(b.order or {}) do
+                b.levels[id] = b.levels[id] or {}
+                tinsert(b.levels[id], i + 9) -- first talent point at level 10
+            end
+        end
+    end
+    self:AddList("talents", specKey, sourceKey, list)
+end
+
+local talentAt -- "tree:row:col" -> spell id of our catalog
+-- The player's talents in catalog terms, matched by talent tab, tier and column.
+-- Returns ranks (id -> rank), split { arms, fury, prot }, where (id -> { tab, index }), known (API available).
+function ns.PlayerTalents()
+    local ranks, split, where = {}, { 0, 0, 0 }, {}
+    local numTabs, numTalents, info = _G.GetNumTalentTabs, _G.GetNumTalents, _G.GetTalentInfo
+    if not (numTabs and numTalents and info) or (numTabs() or 0) == 0 then return ranks, split, where, false end
+    if not talentAt then
+        talentAt = {}
+        for id, t in pairs(ns.TALENTS) do talentAt[t.tree .. ":" .. t.row .. ":" .. t.col] = id end
+    end
+    for tab = 1, math.min(numTabs(), 3) do
+        for i = 1, numTalents(tab) or 0 do
+            local name, _, tier, column, rank = info(tab, i)
+            if name then
+                rank = rank or 0
+                split[tab] = split[tab] + rank
+                local id = talentAt[tab .. ":" .. (tier or 0) .. ":" .. (column or 0)]
+                if id then
+                    ranks[id] = rank
+                    where[id] = { tab = tab, index = i }
+                end
+            end
+        end
+    end
+    return ranks, split, where, true
+end
+
+-- have = the build's points you already have, off = your points the build does not use.
+function ns.TalentMatch(build, ranks)
+    local have, off = 0, 0
+    for id in pairs(ns.TALENTS) do
+        local want, got = build.ranks[id] or 0, ranks[id] or 0
+        have = have + math.min(want, got)
+        if got > want then off = off + got - want end
+    end
+    return have, off
+end
+
+-- The guide's next talent point you have not taken yet: id, rank it brings, level in the guide's order.
+function ns.NextTalent(build, ranks)
+    local need = {}
+    for i, id in ipairs(build.order or {}) do
+        need[id] = (need[id] or 0) + 1
+        if (ranks[id] or 0) < need[id] then return id, need[id], i + 9 end
+    end
+end
+
+---------------------------------------------------------------------------
+-- Stat priorities: Data/<Source>/Warrior<Spec>Stats.lua (format in the Wowhead Protection file).
+-- ns.STATS = every stat the guides name: label, icon, percent or not, and how to read the character's own value.
+-- Every read is guarded: a value the client cannot give is nil and the UI leaves it out.
+---------------------------------------------------------------------------
+local function Pack(ok, ...)
+    if ok then return ... end
+end
+local function Call(name, ...)
+    local f = _G[name]
+    if type(f) == "function" then return Pack(pcall(f, ...)) end
+end
+local function RatingBonus(crName)
+    local cr = _G[crName]
+    if cr then return Call("GetCombatRatingBonus", cr) end
+end
+local function AddUp(a, b)
+    if a or b then return (tonumber(a) or 0) + (tonumber(b) or 0) end
+end
+local function UnitStatValue(i) return select(2, Call("UnitStat", "player", i)) end
+
+ns.STATS = {
+    stamina     = { name = "Stamina", icon = "Spell_Holy_WordFortitude", read = function() return UnitStatValue(3) end },
+    strength    = { name = "Strength", icon = "Spell_Nature_Strength", read = function() return UnitStatValue(1) end },
+    agility     = { name = "Agility", icon = "Spell_Holy_BlessingOfAgility", read = function() return UnitStatValue(2) end },
+    ap          = { name = "Attack Power", icon = "Ability_Warrior_BattleShout", read = function()
+        local base, pos, neg = Call("UnitAttackPower", "player")
+        if base then return base + (pos or 0) + (neg or 0) end
+    end },
+    hit         = { name = "Hit Chance", icon = "Ability_Marksmanship", pct = true, read = function()
+        return AddUp(Call("GetHitModifier"), RatingBonus("CR_HIT_MELEE"))
+    end },
+    spellhit    = { name = "Spell Hit", icon = "Spell_Nature_Reincarnation", pct = true, read = function()
+        return AddUp(Call("GetSpellHitModifier"), RatingBonus("CR_HIT_SPELL"))
+    end },
+    expertise   = { name = "Expertise", icon = "Ability_Warrior_WeaponMastery", pct = true, read = function()
+        return Call("GetExpertisePercent") or Call("GetExpertise")
+    end },
+    crit        = { name = "Critical Strike", icon = "Ability_CriticalStrike", pct = true, read = function()
+        return Call("GetCritChance")
+    end },
+    haste       = { name = "Haste", icon = "Spell_Nature_Bloodlust", pct = true, read = function()
+        return Call("GetMeleeHaste") or Call("GetHaste")
+    end },
+    weaponskill = { name = "Weapon Skill", icon = "INV_Sword_27", read = function()
+        local base, mod = Call("UnitAttackBothHands", "player")
+        if base then return base + (mod or 0) end
+    end },
+    weapondps   = { name = "Weapon DPS", icon = "INV_Axe_09" },
+    defense     = { name = "Defense", icon = "Ability_Warrior_DefensiveStance", read = function()
+        local base, mod = Call("UnitDefense", "player")
+        if not base then base, mod = Call("UnitDefenseSkill", "player") end
+        if base then return base + (mod or 0) end
+    end },
+    armor       = { name = "Armor", icon = "Spell_Holy_DevotionAura", read = function()
+        return select(2, Call("UnitArmor", "player"))
+    end },
+    dodge       = { name = "Dodge", icon = "Spell_Nature_Invisibilty", pct = true, read = function()
+        return Call("GetDodgeChance")
+    end },
+    parry       = { name = "Parry", icon = "Ability_Parry", pct = true, read = function()
+        return Call("GetParryChance")
+    end },
+    avoidance   = { name = "Dodge + Parry", icon = "Ability_Rogue_Feint", pct = true, read = function()
+        local d, p = Call("GetDodgeChance"), Call("GetParryChance")
+        if d and p then return d + p end
+    end },
+    blockchance = { name = "Block Chance", icon = "Ability_Defend", pct = true, read = function()
+        return Call("GetBlockChance")
+    end },
+    blockvalue  = { name = "Block Value", icon = "INV_Shield_05", read = function()
+        return Call("GetShieldBlock")
+    end },
+}
+
+function ns:AddStats(specKey, sourceKey, list)
+    for _, p in ipairs(list.priorities) do
+        for i, e in ipairs(p.stats) do e.key, e.label, e.pos = e[1], e[2], i end
+    end
+    for _, c in ipairs(list.caps or {}) do c.key, c.value, c.label = c[1], c[2], c[3] end
+    self:AddList("stats", specKey, sourceKey, list)
+end
+
+-- The character's own value of a stat (buffs included), or nil when the client cannot give it.
+function ns.PlayerStat(key)
+    local s = ns.STATS[key]
+    if not (s and s.read) then return nil end
+    local ok, v = pcall(s.read)
+    if ok and type(v) == "number" then return v end
+end
+
+-- 6.5 -> "6.5%", 8 -> "8%", 7.254 -> "7.25%", 440 -> "440"
+function ns.FormatStat(key, v)
+    local s = ns.STATS[key]
+    local txt = format("%.2f", v):gsub("0+$", ""):gsub("%.$", "")
+    return txt .. ((s and s.pct) and "%" or "")
+end
+
+-- Whether a value reaches a cap (small slack for rounding in the client's numbers).
+function ns.StatReached(v, cap) return type(v) == "number" and v >= cap - 0.005 end
+
 -- List shown for a spec: the selected source's, or the first source that has one.
 function ns:GetList(kind, spec)
     spec = spec or self.spec
@@ -796,6 +969,10 @@ SlashCmdList.CODEXOFBATTLE = function(msg)
         ns.UI:SetSection("consumables")
     elseif msg == "enchants" or msg == "ench" then
         ns.UI:SetSection("enchants")
+    elseif msg == "talents" or msg == "tal" then
+        ns.UI:SetSection("talents")
+    elseif msg == "stats" or msg == "stat" then
+        ns.UI:SetSection("stats")
     elseif msg == "notify" then
         ns.db.notify = not ns.db.notify
         print(ns.PREFIX .. " dungeon hints: " .. OnOff(ns.db.notify))
@@ -829,7 +1006,7 @@ SlashCmdList.CODEXOFBATTLE = function(msg)
     else
         print(ns.PREFIX .. " commands:")
         print("  /codex (or /cob) - open or close the window")
-        print("  /codex gear | consumables | enchants - open a section (or click its tab on the left)")
+        print("  /codex gear | consumables | enchants | talents | stats - open a section (or click its tab on the left)")
         print("  /codex here - show what drops for you in the current dungeon")
         print("  /codex prot | arms | fury - switch spec (or click the spec icon in the window)")
         print("  /codex wowhead | icyveins - switch the guide source (or click the source logo; /codex source cycles)")

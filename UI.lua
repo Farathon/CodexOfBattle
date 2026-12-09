@@ -53,15 +53,19 @@ local SECTIONS = {
       desc = "Flasks, elixirs, potions, food and other consumables for your spec." },
     { key = "enchants", label = "Enchants", icon = "Interface\\Icons\\Trade_Engraving",
       desc = "Enchants, armor kits and other permanent item upgrades, per gear slot." },
-    { key = "talents",  label = "Talents",  icon = "Interface\\Icons\\INV_Misc_Book_11", soon = true },
+    { key = "talents",  label = "Talents",  icon = "Interface\\Icons\\INV_Misc_Book_11",
+      desc = "Talent builds for raids, dungeons and PvP, compared with your own talents." },
+    { key = "stats",    label = "Stats",    icon = "Interface\\Icons\\Spell_Holy_FistOfJustice",
+      desc = "Stat priorities, caps and stat values, compared with your own stats." },
     { key = "rotation", label = "Rotation", icon = "Interface\\Icons\\Ability_Warrior_Cleave", soon = true },
-    { key = "stats",    label = "Stats",    icon = "Interface\\Icons\\Spell_Holy_FistOfJustice", soon = true },
     { key = "sims",     label = "Sims",     icon = "Interface\\Icons\\Trade_Engineering", soon = true },
 }
 -- Sections built from guide lists (Core.lua ns:AddList); db = saved selection key.
 local LIST_KINDS = {
     consumables = { db = "cons" },
     enchants    = { db = "ench" },
+    talents     = { db = "talent" }, -- own content panel (UI:ShowTalents)
+    stats       = { db = "stat" },   -- stat rows of its own (UI:ShowStats)
 }
 
 local SECTION_BY_KEY = {}
@@ -742,15 +746,25 @@ function UI:Create()
     -- Live updates only while the window is open
     local ev = CreateFrame("Frame")
     ev:SetScript("OnEvent", function() UI:QueueRefresh() end)
+    -- the character's stats: only the Stats section shows them
+    local statEv = CreateFrame("Frame")
+    statEv:SetScript("OnEvent", function() if ns.db.section == "stats" then UI:QueueRefresh() end end)
     f:SetScript("OnShow", function()
         ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
         ev:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
         ev:RegisterEvent("BAG_UPDATE_DELAYED")
+        for _, e in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE" }) do pcall(ev.RegisterEvent, ev, e) end
+        for _, e in ipairs({ "UNIT_STATS", "UNIT_ATTACK_POWER", "UNIT_RESISTANCES", "UNIT_AURA" }) do
+            if statEv.RegisterUnitEvent then pcall(statEv.RegisterUnitEvent, statEv, e, "player")
+            else pcall(statEv.RegisterEvent, statEv, e) end
+        end
+        for _, e in ipairs({ "COMBAT_RATING_UPDATE", "SKILL_LINES_CHANGED" }) do pcall(statEv.RegisterEvent, statEv, e) end
         UI:PreloadItems()
         UI:Refresh(true)
     end)
     f:SetScript("OnHide", function()
         ev:UnregisterAllEvents()
+        statEv:UnregisterAllEvents()
         if UI.menu then UI.menu:Hide() end
     end)
     f:SetScript("OnMouseDown", function()
@@ -1455,6 +1469,8 @@ function UI:ShowList(kind, resetScroll)
     self.sourceIcon:SetTexture(src.logo)
     self.subtitle:SetText(ns.spec.name .. "  -  " .. Color(src.color, src.name) .. " guide  -  " .. label)
     self.footLeft:SetText("Source: " .. (list.credit or src.name))
+    if kind == "talents" then return self:ShowTalents(p, list, resetScroll) end
+    if kind == "stats" then return self:ShowStats(p, list, resetScroll) end
 
     local entries = self:ListNavEntries(list)
     local first, valid = NavCheck(entries, ns.db[dbKey])
@@ -1516,6 +1532,472 @@ function UI:ShowList(kind, resetScroll)
             end
         end
     end
+
+    if resetScroll then
+        p.rowScroll:SetVerticalScroll(0)
+        p.rowScroll:UpdateBar()
+    end
+end
+
+---------------------------------------------------------------------------
+-- Talents section: builds in the nav; the three trees, the guide's notes and the talent order in the content
+---------------------------------------------------------------------------
+local NODE, PITCH_X, PITCH_Y, TREE_HEAD = 30, 44, 40, 26
+local TREE_W = math.floor(ROWS_W / 3)
+local TREE_H = TREE_HEAD + 7 * PITCH_Y + 2
+local GREEN, RED = { 0.35, 0.95, 0.35 }, { 1, 0.38, 0.32 }
+
+-- { 10, 11, 12, 20 } -> "10-12, 20"
+local function LevelRanges(levels)
+    if not levels or #levels == 0 then return nil end
+    local parts, from, prev = {}, levels[1], levels[1]
+    for i = 2, #levels + 1 do
+        local lv = levels[i]
+        if lv ~= prev + 1 then
+            tinsert(parts, from == prev and tostring(from) or (from .. "-" .. prev))
+            from = lv
+        end
+        prev = lv
+    end
+    return table.concat(parts, ", ")
+end
+
+local function TalentTooltip(n)
+    local t, st = n.talent, UI.talentState
+    if not t or not st then return end
+    GameTooltip:SetOwner(n, "ANCHOR_RIGHT")
+    local w = st.where[t.id]
+    if w and GameTooltip.SetTalent then
+        GameTooltip:SetTalent(w.tab, w.index)
+    elseif GameTooltip.SetSpellByID then
+        GameTooltip:SetSpellByID(t.id)
+    end
+    if GameTooltip:NumLines() == 0 then GameTooltip:SetText(t.name) end
+    local build = st.build
+    local want, have = build.ranks[t.id] or 0, st.ranks[t.id] or 0
+    GameTooltip:AddLine(" ")
+    if want > 0 then
+        GameTooltip:AddDoubleLine(build.name .. " build", want .. " / " .. t.max, C.title[1], C.title[2], C.title[3],
+            C.title[1], C.title[2], C.title[3])
+        local lv = LevelRanges(build.levels[t.id])
+        if lv then GameTooltip:AddLine("Talent order: level " .. lv, 0.8, 0.8, 0.8, true) end
+    else
+        GameTooltip:AddLine("Not part of the " .. build.name .. " build.", 0.6, 0.6, 0.6)
+    end
+    if st.known then
+        local c = (want > 0 and have >= want and have > 0) and GREEN or (have > want and RED) or C.text
+        GameTooltip:AddDoubleLine("You", have .. " / " .. t.max, 1, 1, 1, c[1], c[2], c[3])
+    end
+    GameTooltip:Show()
+end
+
+local function TalentNode(parent, scroll)
+    local n = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    n:SetSize(NODE, NODE)
+    n:SetBackdrop({ edgeFile = WHITE, edgeSize = 1 })
+    n.icon = n:CreateTexture(nil, "ARTWORK")
+    n.icon:SetPoint("TOPLEFT", 1, -1)
+    n.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+    n.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    n.rank = Font(n, "GameFontNormalSmall", 10)
+    n.rank:SetPoint("BOTTOMRIGHT", n, "BOTTOMRIGHT", 6, -5)
+    n.rank:SetJustifyH("RIGHT")
+    n.rankBg = n:CreateTexture(nil, "ARTWORK", nil, 7)
+    n.rankBg:SetColorTexture(0, 0, 0, 0.85)
+    n.rankBg:SetPoint("TOPLEFT", n.rank, "TOPLEFT", -2, 1)
+    n.rankBg:SetPoint("BOTTOMRIGHT", n.rank, "BOTTOMRIGHT", 2, -1)
+    n:SetScript("OnEnter", TalentTooltip)
+    n:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    n:SetScript("OnMouseWheel", function(_, d) scroll:Wheel(d) end)
+    return n
+end
+
+local function TreePanel(parent, scroll, tree)
+    local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    f:SetSize(TREE_W - 6, TREE_H)
+    Flat(f, C.row, C.soft)
+    f.icon = f:CreateTexture(nil, "ARTWORK")
+    f.icon:SetSize(16, 16)
+    f.icon:SetPoint("TOPLEFT", 7, -6)
+    f.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    f.icon:SetTexture(tree.icon)
+    f.title = Font(f, "GameFontNormal", 12, C.title)
+    f.title:SetPoint("LEFT", f.icon, "RIGHT", 6, 0)
+    f.title:SetText(tree.name)
+    f.pts = Font(f, "GameFontHighlightSmall", 11, C.muted)
+    f.pts:SetPoint("TOPRIGHT", -8, -8)
+    f.pts:SetJustifyH("RIGHT")
+    f.nodes = {}
+    local x0 = math.floor((TREE_W - 6 - (3 * PITCH_X + NODE)) / 2)
+    for _, t in ipairs(tree.talents) do
+        local n = TalentNode(f, scroll)
+        n:SetPoint("TOPLEFT", f, "TOPLEFT", x0 + (t.col - 1) * PITCH_X, -(TREE_HEAD + (t.row - 1) * PITCH_Y))
+        n.talent = t
+        n.icon:SetTexture(t.icon)
+        tinsert(f.nodes, n)
+    end
+    f:EnableMouseWheel(true)
+    f:SetScript("OnMouseWheel", function(_, d) scroll:Wheel(d) end)
+    return f
+end
+
+-- Heading with a thin line under it, inside a scroll child.
+local function ContentHead(child)
+    local h = Font(child, "GameFontNormal", 12, C.title)
+    h:SetWidth(ROWS_W - 8)
+    h.line = child:CreateTexture(nil, "ARTWORK")
+    h.line:SetHeight(1)
+    h.line:SetColorTexture(C.border[1], C.border[2], C.border[3], 0.35)
+    function h:Place(y, text)
+        self:ClearAllPoints()
+        self:SetPoint("TOPLEFT", child, "TOPLEFT", 4, -(y + 4))
+        self:SetText(text)
+        self.line:ClearAllPoints()
+        self.line:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(y + HEAD_H - 3))
+        self.line:SetPoint("TOPRIGHT", child, "TOPLEFT", ROWS_W, -(y + HEAD_H - 3))
+        return y + HEAD_H + 4
+    end
+    return h
+end
+
+local function TalentWidgets(p)
+    if p.tal then return p.tal end
+    local child, scroll = p.rowScroll.child, p.rowScroll
+    local T = { trees = {} }
+    for i, tree in ipairs(ns.TALENT_TREES) do
+        local tp = TreePanel(child, scroll, tree)
+        tp:SetPoint("TOPLEFT", child, "TOPLEFT", (i - 1) * TREE_W, 0)
+        T.trees[i] = tp
+    end
+    T.notesHead = ContentHead(child)
+    T.notes = Font(child, "GameFontHighlight", 12, C.text)
+    T.notes:SetWidth(ROWS_W - 8)
+    T.notes:SetSpacing(4)
+    T.orderHead = ContentHead(child)
+    T.order = {}
+    for i = 1, 2 do
+        local o = Font(child, "GameFontHighlightSmall", 12, C.text)
+        o:SetWidth(ROWS_W / 2 - 12)
+        o:SetSpacing(3)
+        T.order[i] = o
+    end
+    p.tal = T
+    return T
+end
+
+-- Consecutive points into one talent: { id, from, to, rank (reached at `to`) }
+local function OrderRuns(build)
+    if build._runs then return build._runs end
+    local runs, count = {}, {}
+    for i, id in ipairs(build.order or {}) do
+        local lv = i + 9
+        count[id] = (count[id] or 0) + 1
+        local last = runs[#runs]
+        if last and last.id == id and last.to == lv - 1 then
+            last.to, last.rank = lv, count[id]
+        else
+            tinsert(runs, { id = id, from = lv, to = lv, rank = count[id] })
+        end
+    end
+    build._runs = runs
+    return runs
+end
+
+function UI:ShowTalents(p, list, resetScroll)
+    self.footRight:SetText("Hover a talent for details  -  /codex help")
+    local ranks, psplit, where, known = ns.PlayerTalents()
+
+    local entries = {}
+    for _, g in ipairs(list.groups) do
+        tinsert(entries, { header = g.label })
+        for _, b in ipairs(g.builds) do
+            local have, off = ns.TalentMatch(b, ranks)
+            tinsert(entries, { key = b.key, label = b.name, icon = b.icon,
+                badge = Color(C.dim, table.concat(b.split, "/")), star = known and have == b.total and off == 0 })
+        end
+    end
+    local first, valid = NavCheck(entries, ns.db.talent)
+    if not valid then ns.db.talent = first end
+    self:BuildNav(p, entries, ns.db.talent, function(key) ns.db.talent = key end)
+
+    local build
+    for _, g in ipairs(list.groups) do
+        for _, b in ipairs(g.builds) do if b.key == ns.db.talent then build = b end end
+    end
+    if not build then return end
+    self.talentState = { build = build, ranks = ranks, where = where, known = known }
+
+    -- header: summary, how close your talents are, the next point in the guide's order
+    local have, off = ns.TalentMatch(build, ranks)
+    local nextId, nextRank, nextLevel = ns.NextTalent(build, ranks)
+    local info = { build.summary }
+    if known then
+        local s = Color(C.title, "Your talents  ") .. table.concat(psplit, "/") .. Color(C.muted, "   -   ")
+        if have == build.total and off == 0 then
+            s = s .. Color(GREEN, "exactly this build")
+        else
+            s = s .. Color(have > 0 and GREEN or C.text, have .. " / " .. build.total) .. " points match"
+            if off > 0 then s = s .. Color(C.muted, ",  ") .. Color(RED, off .. " spent elsewhere") end
+        end
+        tinsert(info, s)
+        if nextId and ns.TALENTS[nextId] then
+            local t = ns.TALENTS[nextId]
+            tinsert(info, Color(C.title, "Next point  ") .. t.name .. Color(C.muted, "  (rank " .. nextRank .. "/"
+                .. t.max .. ", level " .. nextLevel .. " in the guide's order)"))
+        end
+    end
+    self:SetHeader(p, build.icon, build.name,
+        build.group.label .. " build  -  " .. table.concat(build.split, " / "), table.concat(info, "\n"))
+
+    local T = TalentWidgets(p)
+    -- trees
+    for ti, tp in ipairs(T.trees) do
+        local pts = build.split[ti]
+        local txt = Color(pts > 0 and C.title or C.dim, tostring(pts))
+        if known then txt = txt .. Color(C.dim, "  (you " .. psplit[ti] .. ")") end
+        tp.pts:SetText(txt)
+        for _, n in ipairs(tp.nodes) do
+            local t = n.talent
+            local want, got = build.ranks[t.id] or 0, ranks[t.id] or 0
+            local c
+            if want > 0 then
+                c = (known and got >= want) and GREEN or C.title
+                n.icon:SetDesaturated(false)
+                n.icon:SetAlpha(1)
+                n.rank:SetText(want .. "/" .. t.max)
+            elseif known and got > 0 then
+                c = RED
+                n.icon:SetDesaturated(false)
+                n.icon:SetAlpha(0.75)
+                n.rank:SetText(got .. "/" .. t.max)
+            end
+            if c then
+                n:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+                n.rank:SetTextColor(c[1], c[2], c[3])
+                n.rank:Show()
+                n.rankBg:Show()
+            else
+                n:SetBackdropBorderColor(C.soft[1], C.soft[2], C.soft[3], 1)
+                n.icon:SetDesaturated(true)
+                n.icon:SetAlpha(0.35)
+                n.rank:Hide()
+                n.rankBg:Hide()
+            end
+        end
+    end
+
+    -- in a nutshell
+    local y = TREE_H + 10
+    y = T.notesHead:Place(y, "In a nutshell")
+    local lines = {}
+    for _, note in ipairs(build.notes or {}) do tinsert(lines, Color(C.title, "- ") .. note) end
+    if build.group.note then tinsert(lines, Color(C.muted, build.group.label .. ": " .. build.group.note)) end
+    T.notes:ClearAllPoints()
+    T.notes:SetPoint("TOPLEFT", p.rowScroll.child, "TOPLEFT", 4, -y)
+    T.notes:SetText(table.concat(lines, "\n"))
+    y = y + T.notes:GetStringHeight() + 14
+
+    -- talent order, two columns; your progress in green, the next step highlighted (not every guide has one)
+    local runs = OrderRuns(build)
+    local hasOrder = #runs > 0
+    T.orderHead:SetShown(hasOrder)
+    T.orderHead.line:SetShown(hasOrder)
+    for _, o in ipairs(T.order) do o:SetShown(hasOrder) end
+    if hasOrder then y = T.orderHead:Place(y, "Talent order  " .. Color(C.dim, "(level: talent, rank reached)")) end
+    local cols, half = { {}, {} }, math.ceil(#runs / 2)
+    for i, r in ipairs(runs) do
+        local t = ns.TALENTS[r.id]
+        local lv = r.from == r.to and tostring(r.from) or (r.from .. "-" .. r.to)
+        local done = known and (ranks[r.id] or 0) >= r.rank
+        local isNext = known and nextLevel and nextLevel >= r.from and nextLevel <= r.to
+        local nc = done and GREEN or (isNext and C.title or C.text)
+        local line = Color(C.muted, lv .. "  ") .. Color(nc, (isNext and "> " or "") .. (t and t.name or "?"))
+            .. Color(C.dim, "  " .. r.rank .. "/" .. (t and t.max or "?"))
+        tinsert(cols[i <= half and 1 or 2], line)
+    end
+    local h = 0
+    for i, o in ipairs(T.order) do
+        o:ClearAllPoints()
+        o:SetPoint("TOPLEFT", p.rowScroll.child, "TOPLEFT", 4 + (i - 1) * (ROWS_W / 2), -y)
+        o:SetText(table.concat(cols[i], "\n"))
+        h = max(h, o:GetStringHeight())
+    end
+    if hasOrder then y = y + h + 10 end
+    p.rowScroll.child:SetHeight(y)
+    p.empty:Hide()
+
+    if resetScroll then
+        p.rowScroll:SetVerticalScroll(0)
+        p.rowScroll:UpdateBar()
+    end
+end
+
+---------------------------------------------------------------------------
+-- Stats section: the guide's stat priorities, caps and stat values in the nav; stat rows with your own values
+---------------------------------------------------------------------------
+local function StatIcon(key)
+    local s = ns.STATS[key]
+    return s and ("Interface\\Icons\\" .. s.icon) or QUESTION
+end
+
+-- "You 6.2% / 8%" (green once reached, red below), or just your value when there is no cap; "" if unreadable.
+local function StatStatus(key, cap)
+    local v = ns.PlayerStat(key)
+    if not v then return "" end
+    if cap then
+        local c = ns.StatReached(v, cap) and GREEN or RED
+        return Color(C.muted, "You ") .. Color(c, ns.FormatStat(key, v)) .. Color(C.dim, " / " .. ns.FormatStat(key, cap))
+    end
+    return Color(C.muted, "You ") .. Color(C.text, ns.FormatStat(key, v))
+end
+
+local function StatTooltip(row)
+    local st = row.stat
+    if not st then return end
+    local s = ns.STATS[st.key]
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    GameTooltip:SetText(st.title, C.title[1], C.title[2], C.title[3], 1, true)
+    if st.tip then GameTooltip:AddLine(st.tip, 0.8, 0.8, 0.8, true) end
+    if st.about then GameTooltip:AddLine(st.about, 1, 1, 1, true) end
+    local v = ns.PlayerStat(st.key)
+    if s and v then
+        GameTooltip:AddLine(" ")
+        local c = C.text
+        if st.cap then c = ns.StatReached(v, st.cap) and GREEN or RED end
+        GameTooltip:AddDoubleLine("Your " .. s.name, ns.FormatStat(st.key, v) .. (st.cap and (" / "
+            .. ns.FormatStat(st.key, st.cap)) or ""), 1, 1, 1, c[1], c[2], c[3])
+    elseif s and s.read then
+        GameTooltip:AddLine("Your " .. s.name .. ": not available in this client.", 0.6, 0.6, 0.6, true)
+    end
+    GameTooltip:Show()
+end
+
+-- rec = { key = stat, title, line, badge, status, cap, done, tip, about }
+local function FillStatRow(r, rec)
+    r.rec, r.list, r.enchant, r.stat = nil, nil, nil, rec
+    r.icon:SetTexture(StatIcon(rec.key))
+    r.iconFrame:SetBackdropBorderColor(C.border[1], C.border[2], C.border[3], 0.9)
+    r.name:SetText(rec.title)
+    r.name:SetTextColor(C.text[1], C.text[2], C.text[3])
+    r.src:SetText(rec.line or "")
+    if rec.badge then
+        local c = rec.dimBadge and C.muted or C.title
+        r.rankText:SetText(rec.badge)
+        r.rankText:SetTextColor(c[1], c[2], c[3])
+        r.rank:SetWidth(r.rankText:GetStringWidth() + 14)
+        r.rank:SetBackdropColor(c[1] * 0.22, c[2] * 0.22, c[3] * 0.22, 0.9)
+        r.rank:SetBackdropBorderColor(c[1], c[2], c[3], 0.75)
+        r.rank:Show()
+    else
+        r.rank:SetWidth(1)
+        r.rank:Hide()
+    end
+    r.status:SetText(rec.status or "")
+    r.check:SetShown(rec.done and true or false)
+    if r.starBtn then r.starBtn:Hide() end
+    r.sets:SetText("")
+    r.tooltipFn = StatTooltip
+    r.isTop = rec.done and true or false
+    local bg = r.isTop and C.rowTop or C.row
+    r:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
+    r:SetBackdropBorderColor(C.soft[1], C.soft[2], C.soft[3], 1)
+    r:Show()
+end
+
+-- Caps with a check (not `info`) that you can read: reached, total
+local function CapCount(caps)
+    local have, total = 0, 0
+    for _, c in ipairs(caps or {}) do
+        local v = not c.info and ns.PlayerStat(c.key)
+        if v then
+            total = total + 1
+            if ns.StatReached(v, c.value) then have = have + 1 end
+        end
+    end
+    return have, total
+end
+
+local function PriorityCapCount(prio)
+    local have, total = 0, 0
+    for _, e in ipairs(prio.stats) do
+        local v = e.cap and ns.PlayerStat(e.key)
+        if v then
+            total = total + 1
+            if ns.StatReached(v, e.cap) then have = have + 1 end
+        end
+    end
+    return have, total
+end
+
+local function CountBadge(have, total)
+    if total == 0 then return "" end
+    return Color(have == total and GREEN or C.muted, have .. "/" .. total)
+end
+
+function UI:ShowStats(p, list, resetScroll)
+    self.footRight:SetText("Hover a stat for details  -  /codex help")
+    local about = list.about or {}
+
+    local entries = { { header = "Stat priority" } }
+    for _, prio in ipairs(list.priorities) do
+        tinsert(entries, { key = prio.key, label = prio.name, icon = prio.icon,
+            badge = CountBadge(PriorityCapCount(prio)) })
+    end
+    local hasValues = (list.values and #list.values > 0) or (list.conversions and #list.conversions > 0)
+    if (list.caps and #list.caps > 0) or hasValues then tinsert(entries, { header = "Reference" }) end
+    if list.caps and #list.caps > 0 then
+        local have, total = CapCount(list.caps)
+        tinsert(entries, { key = "caps", label = "Caps", icon = StatIcon("hit"), badge = CountBadge(have, total),
+            star = total > 0 and have == total })
+    end
+    if hasValues then tinsert(entries, { key = "values", label = "Stat values", icon = StatIcon("ap") }) end
+    local first, valid = NavCheck(entries, ns.db.stat)
+    if not valid then ns.db.stat = first end
+    self:BuildNav(p, entries, ns.db.stat, function(key) ns.db.stat = key end)
+    p.action:Hide()
+
+    local sel, rows = ns.db.stat, {}
+    if sel == "caps" then
+        local info = "The thresholds this guide names. " .. Color(GREEN, "Green") .. ": you have reached it, "
+            .. Color(RED, "red") .. ": not yet. Your values are read from your character, buffs included."
+        self:SetHeader(p, StatIcon("hit"), "Caps", "Hit, expertise, defense and other thresholds", info)
+        for _, c in ipairs(list.caps) do
+            local v = ns.PlayerStat(c.key)
+            tinsert(rows, { key = c.key, title = c.label, line = c.note, badge = ns.FormatStat(c.key, c.value),
+                dimBadge = c.info, cap = not c.info and c.value or nil,
+                status = StatStatus(c.key, not c.info and c.value or nil),
+                done = not c.info and ns.StatReached(v, c.value), tip = c.note, about = about[c.key] })
+        end
+    elseif sel == "values" then
+        self:SetHeader(p, StatIcon("ap"), "Stat values", "What a point of each stat is worth, as the guide puts it",
+            list.values and list.values.note)
+        if list.values and #list.values > 0 then
+            tinsert(rows, { head = "Worth in Attack Power" })
+            for _, e in ipairs(list.values) do
+                tinsert(rows, { key = e[1], title = e[2], badge = e[3], status = StatStatus(e[1]), about = about[e[1]] })
+            end
+        end
+        if list.conversions and #list.conversions > 0 then
+            tinsert(rows, { head = "Conversions" })
+            for _, e in ipairs(list.conversions) do
+                tinsert(rows, { key = e[1], title = e[2], badge = e[3], dimBadge = true, about = about[e[1]] })
+            end
+        end
+    else
+        local prio
+        for _, pr in ipairs(list.priorities) do if pr.key == sel then prio = pr end end
+        if not prio then return end
+        local info = { prio.summary }
+        if list.note then tinsert(info, Color(C.muted, list.note)) end
+        self:SetHeader(p, prio.icon, prio.name, "Stat priority  -  most important first", table.concat(info, "\n"))
+        for i, e in ipairs(prio.stats) do
+            local v = e.cap and ns.PlayerStat(e.key)
+            tinsert(rows, { key = e.key, title = Color(C.dim, i .. ".  ") .. e.label,
+                line = e.note or about[e.key], cap = e.cap, status = StatStatus(e.key, e.cap),
+                done = e.cap and ns.StatReached(v, e.cap), tip = e.note, about = about[e.key] })
+        end
+    end
+    self:SetRows(p, rows, FillStatRow)
 
     if resetScroll then
         p.rowScroll:SetVerticalScroll(0)

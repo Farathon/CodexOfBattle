@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Codex of Battle
-## Notes: The warrior's codex: best-in-slot gear and where to get it, consumables with a raid checklist, and enchants, for Protection, Arms and Fury - from Wowhead and Icy Veins. /codex or /cob
-## Version: 1.4.1
+## Notes: The warrior's codex: best-in-slot gear and where to get it, consumables with a raid checklist, enchants, talent builds and stat priorities, for Protection, Arms and Fury - from Wowhead and Icy Veins. /codex or /cob
+## Version: 1.5.0
 ## IconTexture: Interface\Icons\INV_Shield_06
 ## AddonCompartmentFunc: CodexOfBattle_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: CodexOfBattle_OnAddonCompartmentEnter
@@ -11,6 +11,7 @@
 Core.lua
 Data\Items.lua
 Data\Specs.lua
+Data\Talents.lua
 Data\Wowhead\WarriorProtection.lua
 Data\Wowhead\WarriorArms.lua
 Data\Wowhead\WarriorFury.lua
@@ -29,4 +30,16 @@ Data\IcyVeins\WarriorFuryConsumables.lua
 Data\IcyVeins\WarriorProtectionEnchants.lua
 Data\IcyVeins\WarriorArmsEnchants.lua
 Data\IcyVeins\WarriorFuryEnchants.lua
+Data\Wowhead\WarriorProtectionTalents.lua
+Data\Wowhead\WarriorArmsTalents.lua
+Data\Wowhead\WarriorFuryTalents.lua
+Data\IcyVeins\WarriorProtectionTalents.lua
+Data\IcyVeins\WarriorArmsTalents.lua
+Data\IcyVeins\WarriorFuryTalents.lua
+Data\Wowhead\WarriorProtectionStats.lua
+Data\Wowhead\WarriorArmsStats.lua
+Data\Wowhead\WarriorFuryStats.lua
+Data\IcyVeins\WarriorProtectionStats.lua
+Data\IcyVeins\WarriorArmsStats.lua
+Data\IcyVeins\WarriorFuryStats.lua
 UI.lua
