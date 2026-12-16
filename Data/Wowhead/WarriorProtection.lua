@@ -1,6 +1,8 @@
 -- Protection Warrior BiS data.
 -- Source of truth: Wowhead "Protection Warrior Tank Best in Slot Gear - WoW: Forever" (Riyani),
--- https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear  (updated 2026-11-29)
+-- https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear  (updated 2026-12-15)
+-- Since 2026-12-15 the guide's gear planner has raid sets (Balanced / Offensive / Defensive) and two pre-raid sets
+-- (Balanced Pre-BiS / Budget Pre-BiS); its per-slot sections still show the pre-raid rankings.
 --
 -- HOW TO ADD A NEW PHASE (e.g. Tier 1 once Molten Core opens):
 --   1. Add any new items to Data/Items.lua with their source (S.Drop / S.Quest / ...).
@@ -31,19 +33,19 @@ local SET_COLORS = {
 
 local phase1 = {
     key = "p1",
-    name = "Phase 1",
-    sub = "Pre-raid",
-    source = "Wowhead - Riyani - updated 2026-11-29",
+    name = "Phase 0",
+    sub = "Pre-BiS",
+    source = "Wowhead - Riyani - updated 2026-12-15",
     caps = "Caps: Defense 440 (uncrittable)  -  Hit 8%  -  Expertise 6.5% (no dodge) / 14% (no parry)",
 
     slots = {
         HEAD = {
             { 12640, "bis" }, { 22411, "great" }, { 226869, "great" }, { 226860, "great" },
-            { 12620, "good" }, { 287019, "option" },
+            { 12620, "good" }, { 287019, "option" }, { 272787, "set", horde = 272507 },
         },
         SHOULDER = {
             { 226867, "bis" }, { 287022, "obis" }, { 12557, "great" }, { 20517, "great" },
-            { 272637, "good", alliance = 272741 }, { 250577, "option" },
+            { 272637, "good", alliance = 272741 }, { 250577, "option" }, { 272789, "set", horde = 272509 },
         },
         BACK = {
             { 272415, "bis" }, { 272414, "obis" }, { 18511, "great" }, { 13397, "good" }, { 276737, "option" },
@@ -68,6 +70,7 @@ local phase1 = {
         },
         FEET = {
             { 287033, "bis" }, { 226871, "great" }, { 13259, "good" }, { 13070, "good" }, { 18521, "option" },
+            { 226857, "set" }, { 16734, "set" },
         },
         NECK = {
             { 19491, "bis" }, { 22150, "great" }, { 15411, "great" }, { 275736, "great" },
@@ -128,37 +131,85 @@ local phase1 = {
         NECK = { { "Def", "Enchant Necklace - Agility" }, { "Off", "Enchant Necklace - Strength" } },
     },
 
-    -- Full gear sets from the guide's gear planner.
+    -- Pre-raid sets from the guide's gear planner (2026-12-15: the old Offensive / Defensive pre-raid sets are gone).
+    sets = {
+        { key = "balanced", name = "Balanced Pre-BiS", short = "Bal", color = SET_COLORS.balanced,
+          icon = "Interface\\Icons\\Ability_Warrior_DefensiveStance",
+          desc = "Recommended for most tanks: high Hit and Expertise while staying sturdy. Helm and shoulders are the Rank 12-13 Premier PvP pieces.",
+          items = { HEAD = 272787, NECK = 22150, SHOULDER = 272789, BACK = 272415, CHEST = 226862, WRIST = 12936,
+                    HANDS = 226861, WAIST = 272403, LEGS = 13498, FEET = 226857, FINGER = { 272408, 19325 },
+                    TRINKET = { 272437, 18466 }, MAINHAND = 11684, OFFHAND = 19321, RANGED = 18323 } },
+        { key = "budget", name = "Budget Pre-BiS", short = "Bud", color = SET_COLORS.budget,
+          icon = "Interface\\Icons\\INV_Misc_Coin_02",
+          desc = "Spends very little gold: no PvP gear and no items with a very low drop chance.",
+          items = { HEAD = 22411, NECK = 275736, SHOULDER = 287022, BACK = 272415, CHEST = 15413, WRIST = 12936,
+                    HANDS = 13162, WAIST = 272403, LEGS = 13498, FEET = 16734, FINGER = { 272408, 280015 },
+                    TRINKET = { 272437, 18466 }, MAINHAND = 13952, OFFHAND = 18696, RANGED = 18323 } },
+    },
+}
+
+-- Phase 1 raids (Onyxia's Lair, Hyjal Summit, Barrow Deeps). The guide only publishes full raid sets so far,
+-- so each slot lists the set picks: Balanced = BiS, Offensive-only = Offensive BiS, Defensive-only = Defensive BiS.
+-- Tier 1 pieces come from Harbinger tokens (see Data/Items.lua).
+local phaseRaid = {
+    key = "t1",
+    name = "Phase 1",
+    sub = "Hyjal Summit",
+    source = "Wowhead - Riyani - updated 2026-12-15",
+    caps = phase1.caps,
+
+    slots = {
+        HEAD     = { { 280910, "bis" }, { 280904, "obis" } },
+        NECK     = { { 278475, "bis" }, { 18404, "dbis" } },
+        SHOULDER = { { 280909, "bis" }, { 278297, "obis" } },
+        BACK     = { { 278412, "bis" }, { 278550, "dbis" } },
+        CHEST    = { { 280902, "bis" } },
+        WRIST    = { { 278549, "bis" }, { 278322, "obis" } },
+        HANDS    = { { 280899, "bis" }, { 280905, "dbis" } },
+        WAIST    = { { 278303, "bis" }, { 278240, "dbis" } },
+        LEGS     = { { 280907, "bis" }, { 280901, "obis" } },
+        FEET     = { { 280906, "bis" }, { 278961, "obis" } },
+        FINGER   = { { 278426, "bis" }, { 19325, "bis" }, { 275981, "obis" }, { 278269, "dbis" } },
+        TRINKET  = { { 272437, "bis" }, { 18466, "bis" }, { 278208, "dbis" } },
+        MAINHAND = { { 280207, "bis" } },
+        OFFHAND  = { { 278216, "bis" } },
+        RANGED   = { { 278666, "bis" } },
+    },
+
+    tips = {
+        HEAD = "Tier helm: Corrupted Helm of the Harbinger from Onyxia. The Offensive set takes the DPS version, Helm of Glory.",
+        HANDS = "The Harbinger gloves token has no known drop location yet.",
+        LEGS = "The Harbinger leggings token has no known drop location yet.",
+        FEET = "Tier boots: Corrupted Boots of the Harbinger from Tracker Stillwind (Hyjal Summit).",
+        FINGER = "Warden's Signet of Ferocity is an Exalted reward from The Watchers (Barrow Deeps reputation).",
+    },
+
+    enchants = phase1.enchants,
+
     sets = {
         { key = "balanced", name = "Balanced", short = "Bal", color = SET_COLORS.balanced,
           icon = "Interface\\Icons\\Ability_Warrior_DefensiveStance",
-          desc = "Recommended for most tanks: high Hit and Expertise while staying sturdy.",
-          items = { HEAD = 12640, NECK = 22150, SHOULDER = 226867, BACK = 272415, CHEST = 12895, WRIST = 12936,
-                    HANDS = 226870, WAIST = 272403, LEGS = 13498, FEET = 287033, FINGER = { 272408, 19325 },
-                    TRINKET = { 272437, 18466 }, MAINHAND = 11684, OFFHAND = 19321, RANGED = 18323 } },
+          desc = "Recommended for most tanks: high Hit and Expertise while staying sturdy. A more defensive skew is possible but generally not advised.",
+          items = { HEAD = 280910, NECK = 278475, SHOULDER = 280909, BACK = 278412, CHEST = 280902, WRIST = 278549,
+                    HANDS = 280899, WAIST = 278303, LEGS = 280907, FEET = 280906, FINGER = { 278426, 19325 },
+                    TRINKET = { 272437, 18466 }, MAINHAND = 280207, OFFHAND = 278216, RANGED = 278666 } },
         { key = "offensive", name = "Offensive", short = "Off", color = SET_COLORS.offensive,
           icon = "Interface\\Icons\\Ability_Warrior_BattleShout",
-          desc = "Maximum threat and damage, at the cost of Stamina and armor.",
-          items = { HEAD = 12640, NECK = 19491, SHOULDER = 287022, BACK = 272414, CHEST = 226862, WRIST = 12936,
-                    HANDS = 226861, WAIST = 276742, LEGS = 13498, FEET = 287033, FINGER = { 272408, 19325 },
-                    TRINKET = { 272437, 22321 }, MAINHAND = 11684, OFFHAND = 1169, RANGED = 18323 } },
+          desc = "More threat and damage (about 50-60 DPS over Balanced) at a defensive cost.",
+          items = { HEAD = 280904, NECK = 278475, SHOULDER = 278297, BACK = 278412, CHEST = 280902, WRIST = 278322,
+                    HANDS = 280899, WAIST = 278303, LEGS = 280901, FEET = 278961, FINGER = { 275981, 19325 },
+                    TRINKET = { 272437, 18466 }, MAINHAND = 280207, OFFHAND = 278216, RANGED = 278666 } },
         { key = "defensive", name = "Defensive", short = "Def", color = SET_COLORS.defensive,
           icon = "Interface\\Icons\\Ability_Defend",
-          desc = "Maximum effective health: Tier 0.5 heavy, more Stamina and Defense.",
-          items = { HEAD = 226869, NECK = 275736, SHOULDER = 226867, BACK = 272415, CHEST = 12895, WRIST = 21996,
-                    HANDS = 226870, WAIST = 226866, LEGS = 226868, FEET = 18521, FINGER = { 272408, 260216 },
-                    TRINKET = { 272437, 18466 }, MAINHAND = 22384, OFFHAND = 19321, RANGED = 18323 } },
-        { key = "budget", name = "Budget", short = "Bud", color = SET_COLORS.budget,
-          icon = "Interface\\Icons\\INV_Misc_Coin_02",
-          desc = "Easier to obtain: no long reputation grinds or very rare drops.",
-          items = { HEAD = 22411, NECK = 275736, SHOULDER = 287022, BACK = 272415, CHEST = 15413, WRIST = 12936,
-                    HANDS = 13162, WAIST = 272403, LEGS = 13498, FEET = 287033, FINGER = { 272408, 280015 },
-                    TRINKET = { 272437, 18466 }, MAINHAND = 13952, OFFHAND = 18696, RANGED = 18323 } },
+          desc = "Reaches 440 Defense (uncrittable): about 9% less DPS/TPS for 4.5% less damage taken. May pay off in the next raid tier.",
+          items = { HEAD = 280910, NECK = 18404, SHOULDER = 280909, BACK = 278550, CHEST = 280902, WRIST = 278549,
+                    HANDS = 280905, WAIST = 278240, LEGS = 280907, FEET = 280906, FINGER = { 278426, 278269 },
+                    TRINKET = { 272437, 278208 }, MAINHAND = 280207, OFFHAND = 278216, RANGED = 278666 } },
     },
 }
 
 ns:AddGuide("WARRIOR_PROTECTION", "wowhead", {
     author = "Riyani",
     url = "https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear",
-    phases = { phase1 },
+    phases = { phase1, phaseRaid },
 })

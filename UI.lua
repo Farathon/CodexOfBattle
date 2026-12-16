@@ -595,39 +595,42 @@ function UI:Create()
     close:SetPoint("RIGHT", head, "RIGHT", -2, 0)
     close:SetScript("OnClick", function() f:Hide() end)
 
-    -- Phase selector (cycles through phases when more than one exists)
-    local phaseBtn = CreateFrame("Button", nil, head, "BackdropTemplate")
-    phaseBtn:SetSize(170, 26)
-    phaseBtn:SetPoint("RIGHT", close, "LEFT", -6, 0)
-    Flat(phaseBtn, C.tab, C.border)
-    phaseBtn.text = Font(phaseBtn, "GameFontNormal", 12, C.title)
-    phaseBtn.text:SetPoint("CENTER")
-    phaseBtn.text:SetJustifyH("CENTER")
-    phaseBtn:SetScript("OnClick", function()
-        local phases, cur = ns:GetPhases(), ns:GetPhase()
-        if #phases < 2 then return end
-        for i, p in ipairs(phases) do
-            if p == cur then ns:SetPhase(phases[i % #phases + 1].key) break end
-        end
-        UI:Refresh(true)
-    end)
-    phaseBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText("Gear phase")
-        local cur = ns:GetPhase()
-        for _, p in ipairs(ns:GetPhases()) do
-            local c = p == cur and C.title or C.muted
-            GameTooltip:AddLine((p == cur and "> " or "   ") .. p.name .. " - " .. p.sub, c[1], c[2], c[3])
-        end
-        if #ns:GetPhases() < 2 then
-            GameTooltip:AddLine("More phases (Tier 1, ...) appear here once they are added.", 0.6, 0.6, 0.6, true)
-        else
-            GameTooltip:AddLine("Click to switch.", 0.6, 0.6, 0.6)
-        end
-        GameTooltip:Show()
-    end)
-    phaseBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    self.phaseBtn = phaseBtn
+    -- Phase selector: one button per phase (ns.PHASES), laid out right to left from the close button.
+    -- A phase the selected guide has no list for is shown dimmed and can't be picked.
+    self.phaseBtns = {}
+    local prevBtn
+    for i = #ns.PHASES, 1, -1 do
+        local def = ns.PHASES[i]
+        local b = CreateFrame("Button", nil, head, "BackdropTemplate")
+        b:SetSize(168, 26)
+        b:SetPoint("RIGHT", prevBtn or close, "LEFT", prevBtn and -4 or -6, 0)
+        Flat(b, C.tab, C.soft)
+        b.text = Font(b, "GameFontNormal", 12, C.muted)
+        b.text:SetPoint("CENTER")
+        b.text:SetJustifyH("CENTER")
+        b.text:SetText(def.label)
+        b.key = def.key
+        b:SetScript("OnClick", function(self)
+            if not ns:FindPhase(self.key) then return end
+            ns:SetPhase(self.key)
+            UI:Refresh(true)
+        end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+            GameTooltip:SetText(def.label)
+            local phase = ns:FindPhase(self.key)
+            if phase then
+                if phase.source then GameTooltip:AddLine(phase.source, 0.8, 0.8, 0.8) end
+                if def.desc then GameTooltip:AddLine(def.desc, 1, 1, 1, true) end
+            else
+                GameTooltip:AddLine(ns:GetSource().name .. " has no " .. ns.spec.name .. " list for this phase yet.", 1, 0.5, 0.4, true)
+            end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        self.phaseBtns[i] = b
+        prevBtn = b
+    end
 
     -- Section rail (left) ---------------------------------------------------
     local rail = CreateFrame("Frame", nil, f, "BackdropTemplate")
@@ -2019,7 +2022,15 @@ function UI:Refresh(resetScroll)
 
     local src = ns:GetSource()
     self.specIcon:SetTexture(ns.spec.icon)
-    self.phaseBtn.text:SetText(phase.name .. " - " .. phase.sub)
+    for _, b in ipairs(self.phaseBtns) do
+        local on, avail = phase.key == b.key, ns:FindPhase(b.key) ~= nil
+        local bg = on and C.sel or C.tab
+        b:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
+        local bc = on and C.border or C.soft
+        b:SetBackdropBorderColor(bc[1], bc[2], bc[3], 1)
+        local c = on and C.title or C.muted
+        b.text:SetTextColor(c[1], c[2], c[3], avail and 1 or 0.4)
+    end
 
     for _, b in ipairs(self.sections) do
         if not SECTION_BY_KEY[b.key].soon then
@@ -2034,7 +2045,7 @@ function UI:Refresh(resetScroll)
     end
     self.gearPane:SetShown(section == "gear")
     for kind, ls in pairs(self.lists) do ls.frame:SetShown(section == kind) end
-    self.phaseBtn:SetShown(section == "gear")
+    for _, b in ipairs(self.phaseBtns) do b:SetShown(section == "gear") end
 
     if self.lists[section] then
         self:ShowList(section, resetScroll)

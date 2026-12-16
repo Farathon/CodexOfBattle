@@ -26,8 +26,8 @@ local ICON = {
 
 local phase1 = {
     key = "p1",
-    name = "Phase 1",
-    sub = "Pre-raid",
+    name = "Phase 0",
+    sub = "Pre-BiS",
     source = "Icy Veins - Abide - updated 2026-11-24",
 
     slots = {

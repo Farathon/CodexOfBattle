@@ -1,15 +1,20 @@
-## Codex of Battle 1.5.0: Talents and Stats
+## Codex of Battle 1.6.0: Raid BiS - Hyjal Summit, Onyxia's Lair and Barrow Deeps
 
-Two new sections in the codex, for Protection, Arms and Fury, from both Wowhead and Icy Veins.
+The Wowhead guides now cover the Phase 1 raids, and so does the codex, for Protection, Arms and Fury.
 
 ### New
-- **Talents.** The guides' talent builds for raids, dungeons, PvP and leveling, drawn as the three WoW Forever talent trees and compared with your own talents: green for points you already have, red for points spent elsewhere. Every build comes with its key points in a nutshell. Wowhead builds also show the talent order from level 10, with your next point highlighted. Hover any talent for its tooltip and the levels to take it at.
-- **Stats.** The guide's stat priority for your spec, most important first (Wowhead Protection has three: Balanced, Defensive and Offensive; Icy Veins Protection has Offensive and Defensive).
-- **Caps with your own stats.** The caps each guide names (hit, expertise, defense, weapon skill) are shown with your current values beside them: green once reached, red while you are still short. They update live while the Stats tab is open.
-- **Stat values.** A reference page with the guide's stat values and conversions, e.g. 1% hit = 60 Attack Power for Wowhead Protection, or 20 Agility = 1% crit. Hover any stat for what the guide says about it.
-- **New commands:** `/codex talents` and `/codex stats` open the new sections.
+- **Two gear phases.** Two buttons in the header switch between **Phase 0 - Pre-BiS** and **Phase 1 - Hyjal Summit**. Phase 1 holds the raid BiS from Hyjal Summit, Onyxia's Lair and Barrow Deeps (Wowhead; Icy Veins has no raid lists yet, so its button stays dimmed there).
+- **Protection raid sets:** Balanced, Offensive and Defensive (the Defensive set reaches 440 Defense). The per-slot lists show each set's picks, marked BiS, Offensive BiS or Defensive BiS.
+- **Fury raid lists:** every slot ranked as in the updated guide, plus the Raid BiS set.
+- **Arms raid BiS set.** The Arms guide is still being updated: head and shoulders are fully ranked, and the other slots show the set's pick until the guide ranks them.
+- **Tier 1 tokens.** Tier pieces (Battlegear and Battleplate of Glory) show the raid token they come from, e.g. Corrupted Helm of the Harbinger from Onyxia, and the two dungeon items its quest at Loren Ravenlock asks for. Hover a token anywhere in the game to see which BiS piece it turns into. The gloves and leggings tokens have no known drop location yet.
+- **Raids in "By Activity"**, and the chat hint now also works when you enter a raid.
+
+### Changes
+- **Wowhead Protection pre-raid sets** follow the updated guide: Balanced Pre-BiS (with the Rank 12-13 Premier PvP helm and shoulders) and Budget Pre-BiS. The old pre-raid Offensive and Defensive sets were removed from the guide, so they are gone here too.
+- **Wowhead Arms:** the pre-raid boots are now Battleboots of Heroism, as the guide links them.
 
 ### Install / update
-Download `CodexOfBattle-1.5.0.zip` and extract the `CodexOfBattle` folder into `World of Warcraft\_forever_\Interface\AddOns\`, replacing the old one. Restart the game client when updating (new files were added, a `/reload` is not enough).
+Download `CodexOfBattle-1.6.0.zip` and extract the `CodexOfBattle` folder into `World of Warcraft\_forever_\Interface\AddOns\`, replacing the old one. A `/reload` is enough when updating from 1.5.0.
 
 *Codex of Battle is a fan-made addon and is not affiliated with or endorsed by Wowhead, Icy Veins or Blizzard Entertainment.*

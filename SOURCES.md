@@ -7,9 +7,9 @@ the addon in sync with them. Every piece of guide data in `Data/` must trace bac
 
 | Source | Spec | Topic | URL | Used in addon | Guide last updated | Last checked |
 |---|---|---|---|---|---|---|
-| Wowhead | Protection | BiS | https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear | yes — `Data/Wowhead/WarriorProtection.lua` | 2026-11-29 | 2026-12-06 |
-| Wowhead | Fury | BiS | https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear | yes — `Data/Wowhead/WarriorFury.lua` | ? | 2026-12-06 |
-| Wowhead | Arms | BiS | https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear | yes — `Data/Wowhead/WarriorArms.lua` | ? | 2026-12-06 |
+| Wowhead | Protection | BiS | https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear | yes — `Data/Wowhead/WarriorProtection.lua` | 2026-12-15 | 2026-12-16 |
+| Wowhead | Fury | BiS | https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear | yes — `Data/Wowhead/WarriorFury.lua` | 2026-12-16 | 2026-12-16 |
+| Wowhead | Arms | BiS | https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear | yes — `Data/Wowhead/WarriorArms.lua` | 2026-12-16 | 2026-12-16 |
 | Wowhead | Protection | Enchants & consumables | https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank | yes — `Data/Wowhead/WarriorProtectionConsumables.lua`, `Data/Wowhead/WarriorProtectionEnchants.lua` | 2026-12-04 | 2026-12-08 |
 | Wowhead | Fury | Enchants & consumables | https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps | yes — `Data/Wowhead/WarriorFuryConsumables.lua`, `Data/Wowhead/WarriorFuryEnchants.lua` | 2026-12-08 | 2026-12-08 |
 | Wowhead | Arms | Enchants & consumables | https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps | yes — `Data/Wowhead/WarriorArmsConsumables.lua`, `Data/Wowhead/WarriorArmsEnchants.lua` | 2026-12-07 | 2026-12-08 |
@@ -33,8 +33,9 @@ the addon in sync with them. Every piece of guide data in `Data/` must trace bac
 | Icy Veins | Arms | BiS & enchants | https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-gear-best-in-slot | yes — `Data/IcyVeins/WarriorArms.lua`, `Data/IcyVeins/WarriorArmsEnchants.lua` | 2026-11-24 | 2026-12-08 |
 
 Supporting data (not a guide, used to verify drop locations): the **ForeverDungeonJournal** addon
-(`Interface\AddOns\ForeverDungeonJournal\Data\Dungeons.lua`, `Data\PvPRewards.lua`). When two guides disagree
-on where an item comes from, its data decides.
+(`Interface\AddOns\ForeverDungeonJournal\Data\Dungeons.lua`, `Data\PvPRewards.lua`; raids - boss loot, trash, Onyxia
+quests, The Watchers rep - in `Systems\Raids.lua`, Tier 1 sets and tokens in `Systems\TierSets.lua`, token quests in
+`Systems\Tier1Quests.lua`). When two guides disagree on where an item comes from, its data decides.
 
 "Last checked" = date of the last verification against this source. "Guide last updated" = the date the page itself shows.
 `?` = not recorded yet; fill in at the next check.
@@ -75,6 +76,8 @@ and reports (or opens a pull request) only when something changed.
 ## Check log
 
 Newest first. One line per check: date — result — what changed / what was updated.
+
+- 2026-12-16 — Wowhead raid BiS imported — new gear phase `t1` "Phase 1 - Raid" (Onyxia's Lair, Hyjal Summit, Barrow Deeps) for all three specs, read in the built-in browser (sets from the embedded gear planners: `.gear-planner-markup` rendered per tab, `.wow-gear-slot[data-slot-id]` + item link). Protection (Riyani, 2026-12-15): raid sets Balanced / Offensive / Defensive; the per-slot sections are still pre-raid, so the raid slots list only the set picks (Balanced = BiS, Offensive-only = Offensive BiS, Defensive-only = new rank Defensive BiS). Pre-raid sets replaced by the guide's Balanced Pre-BiS (Rank 12-13 Premier PvP helm/shoulders, T0.5 chest/gloves/boots) and Budget Pre-BiS (Boots of Valor); the old Offensive / Defensive pre-raid sets are gone from the page and were removed. Fury (Babyhoof, 2026-12-16): per-slot tables updated with raid items - imported in full, plus the "Phase 1 Raid BiS" set; "Pre Raid BiS" unchanged. Arms (shoop, 2026-12-16, marked work in progress): only head and shoulder tables updated; other raid slots hold the "Raid BiS" set pick (label "Raid set"); the set links Shoulders of Glory as 273946 (a created-by-spell item) while its table links the tier piece 280903 - 280903 used; pre-raid feet fixed to Battleboots of Heroism 226857 (the table's link) instead of 21995. Tier 1 pieces (Battlegear/Battleplate of Glory) are stored with their Harbinger token (new source type `S.Tier`): helm - Onyxia, shoulders - Kathris the Haunted, chest - The Wild King, boots - Tracker Stillwind (DungeonJournal + Wowhead tier overview); gloves and leggings tokens have no known drop location (Wowhead says so too). Token tooltips show the pieces they turn into. DungeonJournal has no loot yet for Ravus and Darlissa / Sonya Darkhallow and lacks Mortal King Legguards - Wowhead's boss used (Darlissa, Sonya Darkhallow, The Wild King); Warplate of Burden and Band of Fallen Ambition are "Unknown Boss" on Wowhead - activity "Raids: source unknown". 50 new items in `Items.lua`. Icy Veins has no raid lists yet.
 
 - 2026-12-09 — stat priorities imported — new Stats section, all specs from both sources, read in the built-in browser (Wowhead `#guide-body`, Icy Veins `main`). Wowhead Protection (Riyani, 2026-11-21): three priorities (Defensive / Balanced / Offensive, 15 stats each), caps (melee hit 5 / 5.5 / 6 / 8% by target level, spell hit 4 / 6 / 11 / 17%, expertise soft cap 6.5% and hard cap 14%, defense 440, weapon skill +10 glancing table) and AP values per 1% of a stat (Deep Protection Impale build). Wowhead Arms (shoop, 2026-11-04; speculative, the beta was capped at level 30) and Fury (Babyhoof, 2026-12-05): one priority each; Fury's priority says "Hit Chance until 9%" while its Hit section names 8% (6% at 305 weapon skill) - both kept as written, and its page has no Expertise section, so no expertise cap for Wowhead Fury. Icy Veins Protection / Arms / Fury (Abide, 2026-11-04): Protection has Offensive and Defensive priorities, the DPS pages one each; caps from their stat tables (hit 8%, expertise 6.5% from behind / 14% from the front, defense 440, dual-wield auto attacks 27%). Notes and the per-stat `about` lines are our short paraphrases. Snapshots `<source>-<spec>-stats.md` (priorities, caps, values, conversions; the prose is left out).
 

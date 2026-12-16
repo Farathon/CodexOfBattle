@@ -1,13 +1,15 @@
 -- Fury Warrior BiS data.
 -- Source of truth: Wowhead "Fury Warrior DPS Best in Slot (BiS) Gear - WoW: Forever",
--- https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear
+-- https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear  (Babyhoof, updated 2026-12-16)
+-- Since 2026-12-16 the per-slot tables include raid items; the pre-raid phase below keeps the earlier lists
+-- (its "Pre Raid BiS" set is unchanged).
 -- Items and their sources live in Data/Items.lua. See WarriorProtection.lua for how to add a phase.
 local _, ns = ...
 
 local phase1 = {
     key = "p1",
-    name = "Phase 1",
-    sub = "Pre-raid",
+    name = "Phase 0",
+    sub = "Pre-BiS",
     source = "Wowhead - Fury Warrior BiS (Phase 1)",
 
     slots = {
@@ -92,7 +94,99 @@ local phase1 = {
     },
 }
 
+-- Phase 1 raids (Onyxia's Lair, Hyjal Summit, Barrow Deeps): the guide's updated per-slot tables + "Phase 1 Raid BiS" set.
+local phaseRaid = {
+    key = "t1",
+    name = "Phase 1",
+    sub = "Hyjal Summit",
+    source = "Wowhead - Babyhoof - updated 2026-12-16",
+
+    slots = {
+        HEAD = {
+            { 278488, "bis" }, { 12640, "bis" }, { 280904, "great" }, { 278258, "great" },
+            { 12587, "good" }, { 20521, "good" }, { 11735, "good" },
+        },
+        SHOULDER = {
+            { 280903, "bis" }, { 22241, "bis" }, { 12927, "great" }, { 14503, "good" }, { 20517, "option" },
+        },
+        BACK = {
+            { 18204, "bis" }, { 278412, "bis" }, { 272414, "great" }, { 13340, "great" }, { 11626, "good" }, { 22337, "option" },
+        },
+        CHEST = {
+            { 278452, "bis" }, { 252484, "bis" }, { 252483, "great" }, { 11726, "good" }, { 13944, "option" },
+        },
+        WRIST = {
+            { 278977, "bis" }, { 278322, "bis" }, { 278549, "bis" }, { 12936, "great" }, { 19578, "great" },
+            { 13400, "good" }, { 18375, "option" },
+        },
+        HANDS = {
+            { 278537, "bis" }, { 272095, "great", alliance = 271940 }, { 15063, "great" }, { 226861, "good" }, { 19049, "option" },
+        },
+        WAIST = {
+            { 278308, "bis" }, { 272403, "great" }, { 272791, "good", horde = 272512 }, { 13959, "good" },
+        },
+        LEGS = {
+            { 278486, "bis" }, { 15062, "great" }, { 22672, "great", horde = 22651 }, { 13498, "good" }, { 226859, "option" },
+        },
+        FEET = {
+            { 280900, "bis" }, { 287033, "great" }, { 226857, "great" }, { 12555, "good" }, { 13967, "good" },
+        },
+        NECK = {
+            { 279498, "bis" }, { 18404, "great" }, { 15411, "great" }, { 19491, "great" }, { 22150, "good" }, { 12929, "option" },
+        },
+        FINGER = {
+            { 280212, "bis" }, { 278311, "bis" }, { 272408, "great" }, { 19325, "good" }, { 12548, "good" },
+            { 13098, "good" }, { 17713, "good" },
+        },
+        TRINKET = {
+            { 19289, "bis" }, { 13965, "bis" }, { 22321, "bis" }, { 13209, "good" }, { 272437, "option" },
+            { 11815, "option" }, { 260205, "option" },
+        },
+        MAINHAND = {
+            { 17068, "bis" }, { 278224, "bis" }, { 22384, "bis" }, { 11684, "bis" }, { 12940, "great" },
+            { 19104, "good", horde = 19103 }, { 6622, "good" }, { 13361, "good" },
+        },
+        TWOHAND = {
+            { 278217, "bis" }, { 647, "bis" }, { 12592, "great" }, { 19323, "great" }, { 13505, "great" }, { 18520, "good" },
+        },
+        OFFHAND = {
+            { 278224, "bis" }, { 22384, "great" }, { 871, "great" }, { 19104, "good", horde = 19103 }, { 12939, "good" },
+            { 15806, "good" },
+        },
+        RANGED = {
+            { 278666, "bis" }, { 19107, "great" }, { 12651, "great" }, { 18323, "great" }, { 280020, "great" },
+        },
+    },
+
+    -- Short paraphrased notes from the guide.
+    tips = {
+        HEAD = "Thaloruun is only a hair ahead of Lionheart Helm and needs big Hit swaps plus very rare items. The tier helm loses to Lionheart.",
+        SHOULDER = "Tier shoulders are ideal, but only a small gain over the next best option.",
+        BACK = "The two raid cloaks are almost equal; Eskhandar's Pelt edges ahead against humanoids.",
+        CHEST = "Warplate of Burden is the best chest even without its special conditions. Its drop location is not known yet.",
+        WRIST = "The three raid bracers are nearly identical - take the one that helps your Hit cap.",
+        WAIST = "Moonsplitter Cord leads, but the other belts are within single-digit DPS.",
+        LEGS = "Mortal King Legguards far outclass every other leg option this tier.",
+        FEET = "Tier boots - one of the two ideal slots for the 2-piece bonus.",
+        NECK = "Locket of Forbidden Love is best, but it is an ultra-rare item level 75 chase drop.",
+        FINGER = "Band of Fallen Ambition's drop location is not known yet.",
+        TRINKET = "Depends on fight length, enemy type and biome; Blackhand's Breadth and Heart of Wyrmthalak are the general picks.",
+        MAINHAND = "Prefer a slow main hand for extra-attack effects like Windfury Totem. Enemy- or biome-conditional weapons usually win where they apply.",
+        TWOHAND = "Dual wield is slightly ahead, but a two-hander is a valid option.",
+        OFFHAND = "Off-hand speed barely matters - look for good procs and stats.",
+    },
+
+    sets = {
+        { key = "raidbis", name = "Raid BiS", short = "Raid", color = { 1.00, 0.50, 0.00 },
+          icon = "Interface\\Icons\\Ability_Warrior_InnerRage",
+          desc = "Dual-wield Phase 1 raid set: Tier 1 shoulders and boots plus raid drops.",
+          items = { HEAD = 278488, NECK = 279498, SHOULDER = 280903, BACK = 18204, CHEST = 278452, WRIST = 278977,
+                    HANDS = 278537, WAIST = 278308, LEGS = 278486, FEET = 280900, FINGER = { 280212, 278311 },
+                    TRINKET = { 19289, 22321 }, MAINHAND = 17068, OFFHAND = 278224, RANGED = 278666 } },
+    },
+}
+
 ns:AddGuide("WARRIOR_FURY", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear",
-    phases = { phase1 },
+    phases = { phase1, phaseRaid },
 })

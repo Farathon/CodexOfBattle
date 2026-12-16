@@ -291,3 +291,81 @@ I(12784,  "Arcanite Reaper",                 S.Craft("Blacksmithing"))
 I(1168,   "Skullflame Shield",               S.BoE("World BoE - Auction House"))
 I(13375,  "Crest of Retribution",            S.Drop("Stratholme: Undead", "Ramstein the Gorger"))
 I(18738,  "Carapace Spine Crossbow",         S.Drop("Stratholme: Undead", "Nerub'enkan"))
+
+---------------------------------------------------------------------------
+-- Phase 1 raids: Onyxia's Lair, Hyjal Summit, Barrow Deeps (Wowhead raid BiS lists, 2026-12-15/16).
+-- Boss loot cross-checked with DungeonJournal Systems/Raids.lua. Where DungeonJournal has no loot yet
+-- (Ravus and Darlissa, Sonya Darkhallow, Mortal King Legguards) the boss named by Wowhead is used.
+---------------------------------------------------------------------------
+-- Tier 1 (Battlegear / Battleplate of Glory): bosses drop a Corrupted ... of the Harbinger token
+-- (Warrior, Shaman, Warlock), turned in with two dungeon items at Loren Ravenlock, Mount Hyjal.
+local TOK_HEAD     = { "Corrupted Helm of the Harbinger",       279033, "Onyxia's Lair", "Onyxia",
+                       "token quest needs the Eye of Blackhand + Eye of Drakkisath (UBRS)" }
+local TOK_SHOULDER = { "Corrupted Pauldrons of the Harbinger",  279030, "Hyjal Summit", "Kathris the Haunted",
+                       "token quest needs the Mantle of the Grand Crusader + Shattered Pauldron of Rivendare (Stratholme)" }
+local TOK_CHEST    = { "Corrupted Chestguard of the Harbinger", 279026, "Hyjal Summit", "The Wild King",
+                       "token quest needs the Direhorn Matriarch's Heart + Stone Heart of the Watcher (Shaper's Terrace)" }
+local TOK_HANDS    = { "Corrupted Gloves of the Harbinger",     279036, nil, nil, "drop location not known yet" }
+local TOK_LEGS     = { "Corrupted Leggings of the Harbinger",   279039, nil, nil, "drop location not known yet" }
+local TOK_FEET     = { "Corrupted Boots of the Harbinger",      279042, "Hyjal Summit", "Tracker Stillwind",
+                       "token quest needs an Everfrost Sample + Gandling's Signet Ring (Scholomance)" }
+local function T(tok) return S.Tier(tok[1], tok[2], tok[3], tok[4], tok[5]) end
+
+I(280910, "Greathelm of Glory",              T(TOK_HEAD))
+I(280904, "Helm of Glory",                   T(TOK_HEAD))
+I(280909, "Pauldrons of Glory",              T(TOK_SHOULDER))
+I(280903, "Shoulders of Glory",              T(TOK_SHOULDER))
+I(280902, "Breastplate of Glory",            T(TOK_CHEST))
+I(280905, "Handguards of Glory",             T(TOK_HANDS))
+I(280899, "Gauntlets of Glory",              T(TOK_HANDS))
+I(280907, "Legguards of Glory",              T(TOK_LEGS))
+I(280901, "Legplates of Glory",              T(TOK_LEGS))
+I(280906, "Sabatons of Glory",               T(TOK_FEET))
+I(280900, "Greaves of Glory",                T(TOK_FEET))
+
+-- Armor
+I(278488, "Thaloruun, Crown of the Wild King", S.Drop("Hyjal Summit", "The Wild King"))
+I(278258, "Greathelm of the Colossus",       S.Drop("Hyjal Summit", "Time-Lost Battalion"))
+I(278297, "Thundercrest Pauldrons",          S.Drop("Hyjal Summit", "Sylvestris Dusksong"))
+I(278410, "Spaulders of the King's Hunt",    S.Drop("Hyjal Summit", "Tracker Stillwind"))
+I(278421, "Spaulders of Lost Paths",         S.Drop("Hyjal Summit", "Old Gloomlurker"))
+I(278412, "Cloak of the Unerring",           S.Drop("Hyjal Summit", "Tracker Stillwind"))
+I(278550, "Regent's Veil",                   S.Drop("Onyxia's Lair", "Onyxia"))
+I(18204,  "Eskhandar's Pelt",                S.Drop("Barrow Deeps", "Chillhowl"))
+I(278452, "Warplate of Burden",              S.Unknown("boss not known yet"))
+I(278549, "Bracers of Royal Authority",      S.Drop("Onyxia's Lair", "Onyxia"))
+I(278322, "Bearclaw Bracers",                S.Drop("Hyjal Summit", "Elder Minderel"))
+I(278977, "Nightwarden Bindings",            S.Drop("Barrow Deeps", "Sonya Darkhallow"))
+I(278537, "Great-Horn Gauntlets",            S.Drop("Hyjal Summit", "Sylvestris Dusksong"))
+I(278303, "Shattering Star Girdle",          S.Drop("Hyjal Summit", "Anara Chillwind"))
+I(278308, "Moonsplitter Cord",               S.Drop("Hyjal Summit", "Anara Chillwind"))
+I(278240, "Rootbound Girdle",                S.Drop("Hyjal Summit", "Ancient of Decay"))
+I(278486, "Mortal King Legguards",           S.Drop("Hyjal Summit", "The Wild King"))
+I(278961, "Earthshaker Sabatons",            S.Drop("Barrow Deeps", "Elder Tangleclaw"))
+-- Jewelry & trinkets
+I(278475, "Gorget of Remorse",               S.Drop("Hyjal Summit", "Nythus the Dreambound"))
+I(279498, "Locket of Forbidden Love",        S.Drop("Barrow Deeps", "Ravus and Darlissa", "very rare drop"))
+I(18404,  "Onyxia Tooth Pendant",            S.Quest("Victory for the Horde / Victory for the Alliance", "Onyxia's Lair", "hand in the Head of Onyxia"))
+I(278426, "Gloomrunner's Ring",              S.Drop("Hyjal Summit", "Old Gloomlurker"))
+I(278269, "Basaltus' Seal",                  S.Drop("Hyjal Summit", "Time-Lost Battalion"))
+I(278311, "Ring of Last Light",              S.Drop("Hyjal Summit", "Anara Chillwind"))
+I(280212, "Band of Fallen Ambition",         S.Unknown("boss not known yet"))
+I(275981, "Warden's Signet of Ferocity",     S.Rep("The Watchers", "Exalted", "Barrow Deeps", "Nelanna Keeneye, Winterspring"))
+I(278208, "Seed of Eternity",                S.Drop("Hyjal Summit", "Bandalar"))
+-- Weapons & shields
+I(280207, "Amalgamation Splitter",           S.Drop("Hyjal Summit", "The Wild King"))
+I(17068,  "Deathbringer",                    S.Drop("Onyxia's Lair", "Onyxia"))
+I(278224, "Yjn'raathma, Sword of the Still Wind", S.Drop("Hyjal Summit", "Tracker Stillwind"))
+I(278217, "Wyr'raendor, the Rotcleaver",     S.Drop("Hyjal Summit", "Ancient of Decay"))
+I(278216, "Bulwark of Lost Seasons",         S.Drop("Hyjal Summit", "Ancient of Decay"))
+I(278666, "Crystalstring Hornbow",           S.Drop("Barrow Deeps", "Chillhowl"))
+
+---------------------------------------------------------------------------
+-- PvP pieces from the Wowhead 2026-12 lists (costs from DungeonJournal Data/PvPRewards.lua)
+---------------------------------------------------------------------------
+I(272787, "Premier Field Marshal's Plate Helm", S.PvP("Rank 13: Premier Emboldened Head Seal + 2650 Honor + Premier Plate Helm", "PvP Honor Ranks"), ALLY)
+I(272507, "Premier Warlord's Mortarplate Headpiece", S.PvP("Rank 13: Premier Emboldened Head Seal + 2650 Honor + Premier Mortarplate Headguard", "PvP Honor Ranks"), HORDE)
+I(272789, "Premier Marshal's Plate Shoulderguards", S.PvP("Rank 12: Premier Emboldened Shoulder Seal + 2250 Honor + Premier Plate Pauldrons", "PvP Honor Ranks"), ALLY)
+I(272509, "Premier General's Mortarplate Shoulders", S.PvP("Rank 12: Premier Emboldened Shoulder Seal + 2250 Honor + Premier Mortarplate Shoulders", "PvP Honor Ranks"), HORDE)
+I(272604, "Premier High Warlord's Greatsword", S.PvP("20x Alterac Valley Mark of Honor + 22500 Honor", "PvP Honor Ranks"), HORDE)
+I(272851, "Premier Grand Marshal's Claymore", S.PvP("20x Alterac Valley Mark of Honor + 22500 Honor", "PvP Honor Ranks"), ALLY)

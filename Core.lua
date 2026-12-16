@@ -157,6 +157,7 @@ end
 ns.RANKS = {
     bis    = { label = "BiS",           color = { 1.00, 0.50, 0.00 }, order = 1, top = true },
     obis   = { label = "Offensive BiS", color = { 1.00, 0.33, 0.27 }, order = 2, top = true },
+    dbis   = { label = "Defensive BiS", color = { 0.40, 0.72, 1.00 }, order = 2.5, top = true },
     abis   = { label = "Affordable BiS", color = { 0.95, 0.80, 0.25 }, order = 3, top = true },
     great  = { label = "Great",         color = { 0.72, 0.38, 1.00 }, order = 4 },
     good   = { label = "Good",          color = { 0.25, 0.60, 1.00 }, order = 5 },
@@ -201,6 +202,7 @@ ns.Hex = Hex
 
 -- Activity groups shown in the "By Activity" view.
 ns.CATEGORIES = {
+    { key = "raid",    label = "Raids" },
     { key = "dungeon", label = "Dungeons" },
     { key = "quest",   label = "Questlines & Open World" },
     { key = "vendor",  label = "Vendors & Currency" },
@@ -210,6 +212,11 @@ ns.CATEGORIES = {
 
 -- instance = names GetInstanceInfo() may return inside that dungeon (for the "you just entered" hint).
 ns.ACTIVITIES = {
+    ["Onyxia's Lair"]         = { cat = "raid", order = 1, where = "40-player raid - Dustwallow Marsh", instance = { "Onyxia's Lair" } },
+    ["Hyjal Summit"]          = { cat = "raid", order = 2, where = "20-player raid - Mount Hyjal", instance = { "Hyjal Summit" } },
+    ["Barrow Deeps"]          = { cat = "raid", order = 3, where = "10-player raid - Mount Hyjal", instance = { "Barrow Deeps" } },
+    ["Raids: source unknown"] = { cat = "raid", order = 9, where = "New raid items whose drop location is not known yet" },
+
     ["Maraudon"]              = { cat = "dungeon", order = 1,  level = "46-55", where = "Desolace", instance = { "Maraudon" } },
     ["Alcaz Prison"]          = { cat = "dungeon", order = 2,  level = "50-53", where = "Alcaz Island, Dustwallow Marsh", instance = { "Alcaz Prison" } },
     ["Sunken Temple"]         = { cat = "dungeon", order = 3,  level = "50-60", where = "Swamp of Sorrows", instance = { "Sunken Temple", "The Temple of Atal'Hakkar", "Temple of Atal'Hakkar" } },
@@ -254,6 +261,11 @@ function S.PvP(text, act) return { t = "pvp", act = act, text = text } end
 function S.BoE(text) return { t = "boe", act = "World BoE & Drops", text = text } end
 function S.World(text, act) return { t = "world", act = act or "Open World", text = text } end
 function S.Darkmoon(text) return { t = "dmf", act = "Darkmoon Faire", text = text } end
+-- Tier set piece bought with a raid token; act/boss = where the token drops (nil = not known yet).
+function S.Tier(token, tokenId, act, boss, note)
+    return { t = "tier", act = act or "Raids: source unknown", boss = boss, token = token, tokenId = tokenId, note = note }
+end
+function S.Unknown(note) return { t = "unknown", act = "Raids: source unknown", note = note } end
 
 -- Short description of a source, used where the activity is already known (activity view).
 function ns.SourceShort(src)
@@ -266,6 +278,8 @@ function ns.SourceShort(src)
     elseif t == "craft" then return src.prof
     elseif t == "reals" then return src.cost .. "x Tarnished Undermine Real"
     elseif t == "rep" then return src.faction .. " - " .. src.standing
+    elseif t == "tier" then return (src.boss and (src.boss .. " - ") or "") .. "token: " .. src.token
+    elseif t == "unknown" then return src.note or "Source not known yet"
     else return src.text or "" end
 end
 
@@ -284,6 +298,10 @@ function ns.SourceText(src)
     elseif t == "rep" then return gold .. src.faction .. "|r - " .. src.standing .. " (" .. src.act .. ")"
     elseif t == "pvp" then return gold .. src.act .. "|r - " .. src.text
     elseif t == "dmf" then return gold .. "Darkmoon Faire|r - " .. src.text
+    elseif t == "tier" then
+        local where = src.boss and (gold .. src.act .. "|r - " .. src.boss .. ": ") or (gold .. "Raid token|r: ")
+        return where .. src.token .. (src.note and (" (" .. src.note .. ")") or "")
+    elseif t == "unknown" then return gold .. "Raid|r - " .. (src.note or "source not known yet")
     else return gold .. (src.text or "") .. "|r" end
 end
 
@@ -368,6 +386,19 @@ function ns:GetPhase(spec)
         if p.key == want then return p end
     end
     return phases[#phases]
+end
+
+-- Gear phases, in order; each guide's phases use these keys (a guide may lack one). UI: one header button each.
+ns.PHASES = {
+    { key = "p1", label = "Phase 0 - Pre-BiS",      desc = "Pre-raid gear: dungeons, crafting, reputation, PvP." },
+    { key = "t1", label = "Phase 1 - Hyjal Summit", desc = "Phase 1 raids: Hyjal Summit, Onyxia's Lair and Barrow Deeps." },
+}
+
+-- The phase with this key in the shown guide, or nil when that guide has none.
+function ns:FindPhase(key, spec)
+    for _, p in ipairs(self:GetPhases(spec)) do
+        if p.key == key then return p end
+    end
 end
 
 function ns:SetPhase(key)
@@ -700,7 +731,7 @@ function ns:GetIndex(phase)
         end
     end
 
-    local idx = { byItem = {}, byAct = {}, bySlot = {}, swap = swap }
+    local idx = { byItem = {}, byAct = {}, bySlot = {}, byToken = {}, swap = swap }
     for slotIndex, slot in ipairs(ns.SLOT_ORDER) do
         local list = {}
         idx.bySlot[slot] = list
@@ -718,6 +749,11 @@ function ns:GetIndex(phase)
             tinsert(list, rec)
             idx.byItem[id] = idx.byItem[id] or {}
             tinsert(idx.byItem[id], rec)
+            local tokenId = rec.src and rec.src.tokenId
+            if tokenId then
+                idx.byToken[tokenId] = idx.byToken[tokenId] or {}
+                tinsert(idx.byToken[tokenId], rec)
+            end
             local act = rec.src and rec.src.act or "Other"
             idx.byAct[act] = idx.byAct[act] or {}
             tinsert(idx.byAct[act], rec)
@@ -820,7 +856,10 @@ local function AddTooltipLines(tooltip, id)
     local added = false
     local function AddFor(spec, dim)
         local idx = ns:GetIndex(ns:GetPhase(spec))
-        local hits = idx and idx.byItem[id]
+        if not idx then return end
+        -- a tier token (e.g. Corrupted Helm of the Harbinger) shows the pieces it turns into
+        local hits, viaToken = idx.byItem[id], false
+        if not hits and idx.byToken then hits, viaToken = idx.byToken[id], true end
         if not hits then return end
         for _, rec in ipairs(hits) do
             local r, g, b = ns.RankColor(rec.rank)
@@ -828,6 +867,7 @@ local function AddTooltipLines(tooltip, id)
             local sets = ns.SetNames(rec, true)
             if sets then right = right .. "  " .. sets end
             local left = spec.short .. " BiS: " .. ns.SlotLabel(rec.slot, spec)
+            if viaToken then left = left .. " (" .. rec.name .. ")" end
             if dim then
                 tooltip:AddDoubleLine(left, right, 0.75, 0.65, 0.45)
             else

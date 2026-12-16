@@ -1,13 +1,15 @@
 -- Arms Warrior BiS data.
 -- Source of truth: Wowhead "Arms Warrior DPS Best in Slot (BiS) Gear - WoW: Forever",
--- https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear
+-- https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear  (shoop, updated 2026-12-16)
+-- 2026-12-16: "Raid BiS" / "Pre-Raid" set tabs; the guide is a work in progress - only the head and shoulder
+-- tables are updated for the raid, the other slot tables are still the pre-raid ones (kept in phase1).
 -- Items and their sources live in Data/Items.lua. See WarriorProtection.lua for how to add a phase.
 local _, ns = ...
 
 local phase1 = {
     key = "p1",
-    name = "Phase 1",
-    sub = "Pre-raid",
+    name = "Phase 0",
+    sub = "Pre-BiS",
     source = "Wowhead - Arms Warrior BiS (Phase 1)",
 
     slots = {
@@ -38,7 +40,7 @@ local phase1 = {
             { 15062, "bis" }, { 22672, "bis", horde = 22651 }, { 226859, "good" }, { 280024, "good" }, { 12963, "option" },
         },
         FEET = {
-            { 21995, "bis" }, { 272477, "great", label = "Great with 2-set", alliance = 272716 },
+            { 226857, "bis" }, { 272477, "great", label = "Great with 2-set", alliance = 272716 },
             { 14616, "good" }, { 287033, "option" },
         },
         NECK = {
@@ -75,12 +77,62 @@ local phase1 = {
           icon = "Interface\\Icons\\Ability_Warrior_SavageBlow",
           desc = "Best set against a standard enemy. Exalted PvP reputations are left out (except Alterac Valley).",
           items = { HEAD = 12640, NECK = 15411, SHOULDER = 22241, BACK = 272414, CHEST = 252484, WRIST = 13400,
-                    HANDS = 15063, WAIST = 272403, LEGS = 15062, FEET = 21995, FINGER = { 272408, 19325 },
+                    HANDS = 15063, WAIST = 272403, LEGS = 15062, FEET = 226857, FINGER = { 272408, 19325 },
                     TRINKET = { 22321, 13965 }, TWOHAND = 647, RANGED = 19107 } },
+    },
+}
+
+-- Phase 1 raids (Onyxia's Lair, Hyjal Summit, Barrow Deeps). Head and shoulders follow the guide's updated tables;
+-- the other slots hold only the "Raid BiS" set pick until the guide's tables are updated.
+local SET_NOTE = "The guide's ranking for this slot is not updated for the raid yet - this is its Raid BiS set pick."
+local phaseRaid = {
+    key = "t1",
+    name = "Phase 1",
+    sub = "Hyjal Summit",
+    source = "Wowhead - shoop - updated 2026-12-16 (work in progress)",
+
+    slots = {
+        HEAD = {
+            { 278488, "bis" }, { 12640, "great", label = "Pre-BiS" }, { 280904, "great" }, { 278258, "good" },
+            { 20521, "budget", label = "Budget Pre-BiS" },
+        },
+        SHOULDER = {
+            { 280903, "bis", label = "BiS 2-set" }, { 278297, "bis" }, { 271956, "great", horde = 272106 },
+            { 278410, "situ", label = "Good vs Beasts" }, { 278421, "situ", label = "Good vs Elementals" },
+            { 22241, "good", label = "Pre-BiS" },
+        },
+        NECK     = { { 279498, "bis", label = "Raid set" } },
+        BACK     = { { 18204, "bis", label = "Raid set" } },
+        CHEST    = { { 278452, "bis", label = "Raid set" } },
+        WRIST    = { { 278977, "bis", label = "Raid set" } },
+        HANDS    = { { 278537, "bis", label = "Raid set" } },
+        WAIST    = { { 278308, "bis", label = "Raid set" } },
+        LEGS     = { { 278486, "bis", label = "Raid set" } },
+        FEET     = { { 280900, "bis", label = "Raid set" } },
+        FINGER   = { { 280212, "bis", label = "Raid set" }, { 278311, "bis", label = "Raid set" } },
+        TRINKET  = { { 11815, "bis", label = "Raid set" }, { 22321, "bis", label = "Raid set" } },
+        TWOHAND  = { { 272604, "bis", label = "Raid set", alliance = 272851 } },
+        RANGED   = { { 278666, "bis", label = "Raid set" } },
+    },
+
+    tips = {
+        HEAD = "Thaloruun (The Wild King, last boss of Hyjal Summit) beats every other helm by 1.5%+ DPS; Lionheart Helm is still second.",
+        SHOULDER = "Shoulders of Glory and Thundercrest Pauldrons are nearly equal - take the tier piece if you also have Greaves of Glory. Enrage now rewards being crit, so Defense costs a little.",
+        NECK = SET_NOTE, BACK = SET_NOTE, CHEST = SET_NOTE, WRIST = SET_NOTE, HANDS = SET_NOTE, WAIST = SET_NOTE,
+        LEGS = SET_NOTE, FEET = SET_NOTE, FINGER = SET_NOTE, TRINKET = SET_NOTE, TWOHAND = SET_NOTE, RANGED = SET_NOTE,
+    },
+
+    sets = {
+        { key = "raidbis", name = "Raid BiS", short = "Raid", color = { 1.00, 0.50, 0.00 },
+          icon = "Interface\\Icons\\Ability_Warrior_SavageBlow",
+          desc = "Best set currently attainable in the raids. Blizzard plans to raise Strength on raid items, so this list may still change.",
+          items = { HEAD = 278488, NECK = 279498, SHOULDER = 280903, BACK = 18204, CHEST = 278452, WRIST = 278977,
+                    HANDS = 278537, WAIST = 278308, LEGS = 278486, FEET = 280900, FINGER = { 280212, 278311 },
+                    TRINKET = { 11815, 22321 }, TWOHAND = 272604, RANGED = 278666 } },
     },
 }
 
 ns:AddGuide("WARRIOR_ARMS", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear",
-    phases = { phase1 },
+    phases = { phase1, phaseRaid },
 })
