@@ -1,8 +1,10 @@
 -- Protection Warrior BiS data.
 -- Source of truth: Wowhead "Protection Warrior Tank Best in Slot Gear - WoW: Forever" (Riyani),
--- https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear  (updated 2026-12-15)
+-- https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear  (updated 2026-12-16)
 -- Since 2026-12-15 the guide's gear planner has raid sets (Balanced / Offensive / Defensive) and two pre-raid sets
--- (Balanced Pre-BiS / Budget Pre-BiS); its per-slot sections still show the pre-raid rankings.
+-- (Balanced Pre-BiS / Budget Pre-BiS). Since 2026-12-16 the head, shoulder, back, chest, wrist and hand tables
+-- include raid items (raid phase below); the other per-slot tables still show the pre-raid rankings.
+-- The pre-raid phase keeps the per-slot lists of 2026-12-15.
 --
 -- HOW TO ADD A NEW PHASE (e.g. Tier 1 once Molten Core opens):
 --   1. Add any new items to Data/Items.lua with their source (S.Drop / S.Quest / ...).
@@ -123,10 +125,10 @@ local phase1 = {
         HEAD = { { "Def", "Lesser Arcanum of Constitution" }, { "Off", "Lesser Arcanum of Voracity" } },
         SHOULDER = { { "Best", "Chromatic Mantle of the Dawn" } },
         BACK = { { "Best", "Enchant Cloak - Agility" } },
-        CHEST = { { "Def", "Enchant Chest - Major Stamina" }, { "Off", "Enchant Chest - Greater Stats" } },
+        CHEST = { { "Def", "Wild Leather Armor Kit" }, { "Off", "Enchant Chest - Greater Stats" } },
         WRIST = { { "Def", "Enchant Bracer - Superior Stamina" }, { "Off", "Enchant Bracer - Superior Strength" } },
-        HANDS = { { "Def", "Enchant Gloves - Greater Agility" }, { "Off", "Enchant Gloves - Superior Strength" } },
-        LEGS = { { "Def", "Lesser Arcanum of Constitution" }, { "Off", "Lesser Arcanum of Voracity" } },
+        HANDS = { { "Def", "Wild Leather Armor Kit" }, { "Off", "Enchant Gloves - Superior Strength" } },
+        LEGS = { { "Def", "Wild Leather Armor Kit" }, { "Off", "Lesser Arcanum of Voracity" } },
         FEET = { { "Def", "Enchant Boots - Greater Stamina" }, { "Off", "Enchant Boots - Greater Agility" }, { "Move", "Enchant Boots - Speed" } },
         NECK = { { "Def", "Enchant Necklace - Agility" }, { "Off", "Enchant Necklace - Strength" } },
     },
@@ -148,40 +150,73 @@ local phase1 = {
     },
 }
 
--- Phase 1 raids (Onyxia's Lair, Hyjal Summit, Barrow Deeps). The guide only publishes full raid sets so far,
--- so each slot lists the set picks: Balanced = BiS, Offensive-only = Offensive BiS, Defensive-only = Defensive BiS.
+-- Phase 1 raids (Onyxia's Lair, Hyjal Summit, Barrow Deeps).
+-- HEAD, SHOULDER, BACK, CHEST, WRIST, HANDS: the guide's updated per-slot tables (2026-12-16), raid and pre-raid items.
+-- The other slots: the guide's tables there are still pre-raid, so they list the raid set picks:
+-- Balanced = BiS, Offensive-only = Offensive BiS, Defensive-only = Defensive BiS.
 -- Tier 1 pieces come from Harbinger tokens (see Data/Items.lua).
 local phaseRaid = {
     key = "t1",
     name = "Phase 1",
     sub = "Hyjal Summit",
-    source = "Wowhead - Riyani - updated 2026-12-15",
+    source = "Wowhead - Riyani - updated 2026-12-16",
     caps = phase1.caps,
 
     slots = {
-        HEAD     = { { 280910, "bis" }, { 280904, "obis" } },
-        NECK     = { { 278475, "bis" }, { 18404, "dbis" } },
-        SHOULDER = { { 280909, "bis" }, { 278297, "obis" } },
-        BACK     = { { 278412, "bis" }, { 278550, "dbis" } },
-        CHEST    = { { 280902, "bis" } },
-        WRIST    = { { 278549, "bis" }, { 278322, "obis" } },
-        HANDS    = { { 280899, "bis" }, { 280905, "dbis" } },
+        HEAD = {
+            { 280910, "bis" }, { 278488, "obis" }, { 278315, "great" }, { 272787, "great", horde = 272507 },
+            { 280904, "great" }, { 226860, "good" }, { 22411, "good" }, { 226869, "good" },
+            { 12620, "option" }, { 287019, "option" },
+        },
+        SHOULDER = {
+            { 280909, "bis" }, { 278297, "bis", label = "BiS Non-Set" }, { 272789, "great", horde = 272509 },
+            { 271959, "great", horde = 272108 }, { 20057, "great", horde = 20212 }, { 226867, "good" }, { 287022, "good" },
+            { 12557, "option" }, { 20517, "option" }, { 272637, "option", alliance = 272741 }, { 250577, "option" },
+        },
+        BACK = {
+            { 278412, "bis" }, { 278446, "bis", label = "BiS Alternative" }, { 278550, "great", label = "Great Defensive" },
+            { 18204, "great" }, { 278962, "great" }, { 272415, "good" }, { 272414, "good" },
+            { 18511, "option" }, { 13397, "option" }, { 276737, "option" },
+        },
+        CHEST = {
+            { 280902, "bis" }, { 278979, "great" }, { 272786, "great", horde = 272506 }, { 279486, "great" },
+            { 12895, "great" }, { 226862, "great" }, { 11726, "good" }, { 226872, "good" },
+            { 280073, "option" }, { 15413, "option" },
+        },
+        WRIST = {
+            { 278549, "bis" }, { 278322, "bis" }, { 16481, "bis", horde = 16546 }, { 19578, "great" }, { 278507, "great" },
+            { 226865, "great" }, { 12936, "good" }, { 280010, "option" }, { 13400, "option" }, { 280061, "option" },
+        },
+        HANDS = {
+            { 280899, "bis" }, { 279503, "great" }, { 272793, "great", horde = 272513 }, { 280905, "great" },
+            { 278537, "great" }, { 279493, "great" }, { 226870, "good" }, { 226861, "good" }, { 13162, "good" },
+            { 14551, "option" }, { 280086, "option" }, { 12639, "option" },
+        },
+        NECK     = { { 278475, "bis" }, { 279498, "obis" }, { 18404, "dbis" } },
         WAIST    = { { 278303, "bis" }, { 278240, "dbis" } },
-        LEGS     = { { 280907, "bis" }, { 280901, "obis" } },
+        LEGS     = { { 280907, "bis" }, { 278486, "obis" } },
         FEET     = { { 280906, "bis" }, { 278961, "obis" } },
-        FINGER   = { { 278426, "bis" }, { 19325, "bis" }, { 275981, "obis" }, { 278269, "dbis" } },
+        FINGER   = { { 278426, "bis" }, { 19325, "bis" }, { 280212, "obis" }, { 278269, "dbis" } },
         TRINKET  = { { 272437, "bis" }, { 18466, "bis" }, { 278208, "dbis" } },
-        MAINHAND = { { 280207, "bis" } },
+        -- Quel'Serrar: not in the guide yet; added on the user's call (2026-12-17) as Great, its expected rank.
+        MAINHAND = {
+            { 280207, "bis" }, { 11684, "obis" },
+            { 18348, "great", note = "Not on Wowhead's list yet - Codex of Battle's addition (expected rank)." },
+        },
         OFFHAND  = { { 278216, "bis" } },
         RANGED   = { { 278666, "bis" } },
     },
 
+    -- Short paraphrased notes from the guide.
     tips = {
-        HEAD = "Tier helm: Corrupted Helm of the Harbinger from Onyxia. The Offensive set takes the DPS version, Helm of Glory.",
-        HANDS = "The Harbinger gloves token has no known drop location yet.",
-        LEGS = "The Harbinger leggings token has no known drop location yet.",
+        HEAD = "Greathelm of Glory fits most sets for the 4-set Expertise bonus; Helm of the Unbreakable if you skip the set. Thaloruun is the offensive pick but heavily contested and weak defensively.",
+        SHOULDER = "Pauldrons of Glory win with other tier pieces; on their own Thundercrest Pauldrons are better and likely uncontested - the realistic pick.",
+        BACK = "Cloak of the Unerring fits most sets as Hit is scarce elsewhere. Verdant Conclave's Expertise loses value once you pass 6.5%.",
+        CHEST = "Breastplate of Glory (the DPS tier chest) is the clear outlier: 1.9% Hit and 1.7% Expertise. Warden's Resolve boosts Shield Slam.",
+        WRIST = "The bracers are close; Bracers of Royal Authority suit most builds because every set needs Hit.",
+        HANDS = "Gauntlets of Glory are best with the tier chest (2-set). Talons of the Iron Raven (leather) shine if you lack 6.5% Expertise.",
+        LEGS = "Tier legs: Corrupted Leggings of the Harbinger from Sonya Darkhallow (Barrow Deeps).",
         FEET = "Tier boots: Corrupted Boots of the Harbinger from Tracker Stillwind (Hyjal Summit).",
-        FINGER = "Warden's Signet of Ferocity is an Exalted reward from The Watchers (Barrow Deeps reputation).",
     },
 
     enchants = phase1.enchants,
@@ -196,9 +231,9 @@ local phaseRaid = {
         { key = "offensive", name = "Offensive", short = "Off", color = SET_COLORS.offensive,
           icon = "Interface\\Icons\\Ability_Warrior_BattleShout",
           desc = "More threat and damage (about 50-60 DPS over Balanced) at a defensive cost.",
-          items = { HEAD = 280904, NECK = 278475, SHOULDER = 278297, BACK = 278412, CHEST = 280902, WRIST = 278322,
-                    HANDS = 280899, WAIST = 278303, LEGS = 280901, FEET = 278961, FINGER = { 275981, 19325 },
-                    TRINKET = { 272437, 18466 }, MAINHAND = 280207, OFFHAND = 278216, RANGED = 278666 } },
+          items = { HEAD = 278488, NECK = 279498, SHOULDER = 278297, BACK = 278412, CHEST = 280902, WRIST = 278549,
+                    HANDS = 280899, WAIST = 278303, LEGS = 278486, FEET = 278961, FINGER = { 280212, 278426 },
+                    TRINKET = { 272437, 18466 }, MAINHAND = 11684, OFFHAND = 278216, RANGED = 278666 } },
         { key = "defensive", name = "Defensive", short = "Def", color = SET_COLORS.defensive,
           icon = "Interface\\Icons\\Ability_Defend",
           desc = "Reaches 440 Defense (uncrittable): about 9% less DPS/TPS for 4.5% less damage taken. May pay off in the next raid tier.",

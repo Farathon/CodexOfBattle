@@ -159,8 +159,11 @@ ns.RANKS = {
     obis   = { label = "Offensive BiS", color = { 1.00, 0.33, 0.27 }, order = 2, top = true },
     dbis   = { label = "Defensive BiS", color = { 0.40, 0.72, 1.00 }, order = 2.5, top = true },
     abis   = { label = "Affordable BiS", color = { 0.95, 0.80, 0.25 }, order = 3, top = true },
+    amazing = { label = "Amazing",      color = { 0.95, 0.40, 0.75 }, order = 3.5 },
     great  = { label = "Great",         color = { 0.72, 0.38, 1.00 }, order = 4 },
     good   = { label = "Good",          color = { 0.25, 0.60, 1.00 }, order = 5 },
+    decent = { label = "Decent",        color = { 0.40, 0.75, 0.80 }, order = 5.5 },
+    fine   = { label = "Fine",          color = { 0.60, 0.72, 0.65 }, order = 5.8 },
     alt    = { label = "Alternative",   color = { 0.55, 0.70, 0.85 }, order = 6 },
     budget = { label = "Budget",        color = { 0.50, 0.85, 0.60 }, order = 7 },
     option = { label = "Option",        color = { 0.62, 0.62, 0.62 }, order = 8 },
@@ -271,7 +274,7 @@ function S.Unknown(note) return { t = "unknown", act = "Raids: source unknown", 
 function ns.SourceShort(src)
     if not src then return "" end
     local t = src.t
-    if t == "drop" then return src.boss
+    if t == "drop" then return src.boss or src.note or "Boss not known yet"
     elseif t == "trash" then return "Trash drop" .. (src.note and (" - " .. src.note) or "")
     elseif t == "quest" then return "Quest: " .. src.quest .. (src.note and (" - " .. src.note) or "")
     elseif t == "t05" then return src.note or "Questline reward"
@@ -287,7 +290,7 @@ end
 function ns.SourceText(src)
     if not src then return "Unknown source" end
     local t, gold = src.t, "|cffffd76b"
-    if t == "drop" then return gold .. src.act .. "|r - " .. src.boss
+    if t == "drop" then return gold .. src.act .. "|r - " .. (src.boss or src.note or "boss not known yet")
     elseif t == "trash" then return gold .. src.act .. "|r - trash drop" .. (src.note and (" (" .. src.note .. ")") or "")
     elseif t == "quest" then
         local where = src.act ~= "Open World" and (gold .. src.act .. "|r - ") or ""
@@ -826,6 +829,46 @@ function ns.EquippedIn(slot)
     return out
 end
 
+-- Short phase name for badges: "Phase 1" -> "P1".
+function ns.PhaseShort(phase)
+    local s = (phase.name or phase.key):gsub("^Phase ", "P")
+    return s
+end
+
+-- An item that is not on the selected phase's list may be on a later one (gear the player has outgrown
+-- the list with). Returns its best record in the nearest later phase that lists it (optionally only for
+-- one slot), and that phase; nil when no later phase lists it.
+function ns:LaterPhaseRec(id, slot, spec)
+    spec = spec or self.spec
+    local current, after = self:GetPhase(spec), false
+    for _, p in ipairs(self:GetPhases(spec)) do
+        if after then
+            local idx, best = self:GetIndex(p), nil
+            for _, rec in ipairs(idx and idx.byItem[id] or {}) do
+                if (not slot or rec.slot == slot) and (not best or ns.RankOrder(rec.rank) < ns.RankOrder(best.rank)) then
+                    best = rec
+                end
+            end
+            if best then return best, p end
+        elseif p == current then
+            after = true
+        end
+    end
+end
+
+-- True when every item worn in the slot is off the selected phase's list but a top pick of a later phase,
+-- so suggesting this phase's items for the slot makes no sense.
+function ns:SlotOutgrown(slot)
+    local idx, worn = self:GetIndex(), ns.EquippedIn(slot)
+    if #worn < #ns.SLOTS[slot].inv then return false end
+    for _, id in ipairs(worn) do
+        if idx.byItem[id] then return false end
+        local rec = self:LaterPhaseRec(id, slot)
+        if not (rec and IsTop(rec)) then return false end
+    end
+    return true
+end
+
 -- "equipped" | "bags" | "bank" | nil
 function ns.OwnedState(id)
     if ns.IsEquippedItem and ns.IsEquippedItem(id) then return "equipped" end
@@ -855,15 +898,28 @@ local function AddTooltipLines(tooltip, id)
     -- one line per spec that lists the item; the selected spec first, others dimmed
     local added = false
     local function AddFor(spec, dim)
-        local idx = ns:GetIndex(ns:GetPhase(spec))
-        if not idx then return end
-        -- a tier token (e.g. Corrupted Helm of the Harbinger) shows the pieces it turns into
-        local hits, viaToken = idx.byItem[id], false
-        if not hits and idx.byToken then hits, viaToken = idx.byToken[id], true end
+        -- the selected phase first; an item missing there is looked up in the later phases ("P1 BiS")
+        local current, after, hits, viaToken, later = ns:GetPhase(spec), false, nil, false, nil
+        for _, p in ipairs(ns:GetPhases(spec)) do
+            if p == current then after = true end
+            if after then
+                local idx = ns:GetIndex(p)
+                if idx then
+                    -- a tier token (e.g. Corrupted Helm of the Harbinger) shows the pieces it turns into
+                    hits, viaToken = idx.byItem[id], false
+                    if not hits and idx.byToken then hits, viaToken = idx.byToken[id], true end
+                end
+                if hits then
+                    if p ~= current then later = p end
+                    break
+                end
+            end
+        end
         if not hits then return end
         for _, rec in ipairs(hits) do
             local r, g, b = ns.RankColor(rec.rank)
             local right = "|c" .. Hex(r, g, b) .. ns.RankLabel(rec) .. "|r"
+            if later then right = "|cff999999" .. ns.PhaseShort(later) .. "|r " .. right end
             local sets = ns.SetNames(rec, true)
             if sets then right = right .. "  " .. sets end
             local left = spec.short .. " BiS: " .. ns.SlotLabel(rec.slot, spec)
@@ -923,7 +979,7 @@ local function InstanceHint()
         local list = idx.byAct[act]
         local tops = {}
         for _, rec in ipairs(list) do
-            if IsTop(rec) and ns.OwnedState(rec.id) ~= "equipped" then
+            if IsTop(rec) and ns.OwnedState(rec.id) ~= "equipped" and not ns:SlotOutgrown(rec.slot) then
                 tinsert(tops, rec.name .. " (" .. ns.SlotLabel(rec.slot) .. ")")
             end
         end

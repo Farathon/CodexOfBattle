@@ -109,7 +109,7 @@ Guide: Source of truth: Wowhead "Arms Warrior DPS Best in Slot (BiS) Gear - WoW:
 
 - **Pre-raid BiS** (`prebis`): HEAD: 12640 Lionheart Helm; NECK: 15411 Mark of Fordring; SHOULDER: 22241 Dark Warder's Pauldrons; BACK: 272414 Howler's Furs; CHEST: 252484 Timbermaw Tunic; WRIST: 13400 Vambraces of the Sadist; HANDS: 15063 Devilsaur Gauntlets; WAIST: 272403 Valiant's Waistguard; LEGS: 15062 Devilsaur Leggings; FEET: 226857 Battleboots of Heroism; FINGER: 272408 Cutthroat's Signet + 19325 Don Julio's Band; TRINKET: 22321 Heart of Wyrmthalak + 13965 Blackhand's Breadth; TWOHAND: 647 Destiny; RANGED: 19107 Bloodseeker
 
-## Phase t1 - Wowhead - shoop - updated 2026-12-16 (work in progress)
+## Phase t1 - Wowhead - shoop - updated 2026-12-16
 
 ### HEAD
 - 278488 Thaloruun, Crown of the Wild King - **bis**
@@ -119,50 +119,116 @@ Guide: Source of truth: Wowhead "Arms Warrior DPS Best in Slot (BiS) Gear - WoW:
 - 20521 Fury Visor - **budget** (label: Budget Pre-BiS)
 
 ### NECK
-- 279498 Locket of Forbidden Love - **bis** (label: Raid set)
+- 279498 Locket of Forbidden Love - **bis**
+- 18205 Eskhandar's Collar - **great** (label: Great (BiS 2-set Humanoid))
+- 278933 Riptide Pendant - **great**
+- 278271 Seed of Unreason - **great**
+- 278475 Gorget of Remorse - **great**
+- 18404 Onyxia Tooth Pendant - **good**
+- 278980 Hunter's Trophy - **good** (label: Good (Great Humanoid))
+- 278298 Skywarden Pendant - **good**
+- 15411 Mark of Fordring - **good** (label: Pre-BiS)
 
 ### SHOULDER
-- 280903 Shoulders of Glory - **bis** (label: BiS 2-set)
+- 280903 Shoulders of Glory - **bis** (label: BiS (2-set))
 - 278297 Thundercrest Pauldrons - **bis**
 - 271956 Theramore Epaulets - **great** (horde twin 272106 Darkspear Epaulets)
-- 278410 Spaulders of the King's Hunt - **situ** (label: Good vs Beasts)
-- 278421 Spaulders of Lost Paths - **situ** (label: Good vs Elementals)
+- 278421 Spaulders of Lost Paths - **fine** (label: Fine (Great Elementals))
+- 278410 Spaulders of the King's Hunt - **fine** (label: Fine (Great Beasts))
 - 22241 Dark Warder's Pauldrons - **good** (label: Pre-BiS)
 
 ### BACK
-- 18204 Eskhandar's Pelt - **bis** (label: Raid set)
+- 18204 Eskhandar's Pelt - **bis**
+- 278215 Drape of the Black Thorn - **amazing**
+- 278412 Cloak of the Unerring - **great**
+- 278962 Omenfur Pelt - **good**
+- 272414 Howler's Furs - **good** (label: Pre-BiS)
 
 ### CHEST
-- 278452 Warplate of Burden - **bis** (label: Raid set)
+- 278452 Warplate of Burden - **bis**
+- 252484 Timbermaw Tunic - **amazing** (label: Amazing (Pre-BiS))
+- 278509 Vest of the Lightless Sky - **great**
+- 11726 Savage Gladiator Chain - **good** (label: Good (Budget Pre-BiS))
+- 279486 Dynastic Breastplate - **good**
+- 278935 Scarletfang Vest - **good**
+- 280902 Breastplate of Glory - **decent**
 
 ### WRIST
-- 278977 Nightwarden Bindings - **bis** (label: Raid set)
+- 278977 Nightwarden Bindings - **bis**
+- 278322 Bearclaw Bracers - **amazing**
+- 278549 Bracers of Royal Authority - **great**
+- 13400 Vambraces of the Sadist - **good** (label: Pre-BiS)
 
 ### HANDS
-- 278537 Great-Horn Gauntlets - **bis** (label: Raid set)
+- 278537 Great-Horn Gauntlets - **bis**
+- 278239 Grips of Fading Life - **great**
+- 280209 Gloves of Stolen Divinity - **good**
+- 280899 Gauntlets of Glory - **good**
+- 271940 Theramore Gauntlets - **good** (horde twin 272095 Raider Gauntlets)
+- 15063 Devilsaur Gauntlets - **good** (label: Pre-BiS)
 
 ### WAIST
-- 278308 Moonsplitter Cord - **bis** (label: Raid set)
+- 278308 Moonsplitter Cord - **bis**
+- 279517 Frost Giant Belt - **amazing**
+- 16482 Marshal's Plate Girdle - **great** (horde twin 16547 General's Plate Girdle)
+- 278303 Shattering Star Girdle - **great**
+- 278965 Lover's Guile - **great**
+- 278616 Winterhide Cinch - **good**
+- 272403 Valiant's Waistguard - **good** (label: Pre-BiS)
 
 ### LEGS
-- 278486 Mortal King Legguards - **bis** (label: Raid set)
+- 278486 Mortal King Legguards - **bis**
+- 22672 Sentinel's Plate Legguards - **amazing** (horde twin 22651 Outrider's Plate Legguards)
+- 278932 Undertow Legplates - **good**
+- 280901 Legplates of Glory - **good**
+- 15062 Devilsaur Leggings - **good** (label: Pre-BiS)
 
 ### FEET
-- 280900 Greaves of Glory - **bis** (label: Raid set)
+- 280900 Greaves of Glory - **bis**
+- 278459 Direclaw Greaves - **amazing**
+- 278919 Pulsewalker Boots - **great** (label: Great (BiS Elemental))
+- 278930 Stillwater Striders - **great** (label: Great (BiS Water))
+- 278961 Earthshaker Sabatons - **good**
+- 278214 Rootbreaker Boots - **fine** (label: Fine (Great Elemental))
+- 226857 Battleboots of Heroism - **good** (label: Pre-BiS)
 
 ### FINGER
-- 280212 Band of Fallen Ambition - **bis** (label: Raid set)
-- 278311 Ring of Last Light - **bis** (label: Raid set)
+- 280212 Band of Fallen Ambition - **bis**
+- 278311 Ring of Last Light - **bis**
+- 19325 Don Julio's Band - **great**
+- 278433 Loop of Lingering Echoes - **great** (label: Great (Amazing Haunted))
+- 275981 Warden's Signet of Ferocity - **great**
+- 278945 The Uncertain Circle - **good**
+- 278426 Gloomrunner's Ring - **option** (label: Hit option)
+- 272408 Cutthroat's Signet - **good** (label: Pre-BiS)
 
 ### TRINKET
-- 11815 Hand of Justice - **bis** (label: Raid set)
-- 22321 Heart of Wyrmthalak - **bis** (label: Raid set)
+- 11815 Hand of Justice - **bis**
+- 22321 Heart of Wyrmthalak - **bis**
+- 19289 Darkmoon Card: Maelstrom - **amazing** (label: Amazing (BiS Aquatic))
+- 13965 Blackhand's Breadth - **amazing** (label: Amazing (BiS Orcs & Ogres))
+- 278487 Wild God's Favor - **situ** (label: Situational (BiS Beast))
+- 13209 Seal of the Dawn - **situ** (label: Situational (BiS Undead))
+- 13382 Cannonball Runner - **situ** (label: Situational AoE (Undead))
 
 ### TWOHAND
-- 272604 Premier High Warlord's Greatsword - **bis** (label: Raid set; alliance twin 272851 Premier Grand Marshal's Claymore)
+- 272604 Premier High Warlord's Greatsword - **bis** (alliance twin 272851 Premier Grand Marshal's Claymore)
+- 278478 Temerabor, Greatsword of Reckoning - **amazing** (label: Amazing (BiS Humanoid))
+- 278217 Wyr'raendor, the Rotcleaver - **amazing** (label: Amazing (BiS Undead & Plant))
+- 647 Destiny - **amazing** (label: Amazing (Pre-BiS))
+- 278678 Drazhuul, Harvester of Empires - **great** (label: Great (Amazing Demon))
+- 278661 Hexcalibur - **decent**
+- 280206 Abysswalker Greathammer - **decent** (label: Decent (Great Demon, Amazing Undead))
+- 278669 Blackmaw Chopper - **fine**
+- 19323 The Unstoppable Force - **fine**
+- 18520 Barbarous Blade - **budget** (label: Budget Pre-BiS)
 
 ### RANGED
-- 278666 Crystalstring Hornbow - **bis** (label: Raid set)
+- 278666 Crystalstring Hornbow - **bis**
+- 278260 Wraithfang Knives - **amazing** (label: Amazing (BiS Undead))
+- 228165 Dragonslayer's Javelin - **great** (label: Great (Amazing Dragonkin))
+- 19107 Bloodseeker - **good** (label: Pre-BiS)
+- 18323 Satyr's Bow - **good** (label: Pre-BiS (Hit option))
 
 ### Gear sets
 

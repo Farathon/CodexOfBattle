@@ -1,8 +1,10 @@
 -- Arms Warrior BiS data.
 -- Source of truth: Wowhead "Arms Warrior DPS Best in Slot (BiS) Gear - WoW: Forever",
 -- https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear  (shoop, updated 2026-12-16)
--- 2026-12-16: "Raid BiS" / "Pre-Raid" set tabs; the guide is a work in progress - only the head and shoulder
--- tables are updated for the raid, the other slot tables are still the pre-raid ones (kept in phase1).
+-- 2026-12-16: "Raid BiS" / "Pre-Raid" set tabs. Since 2026-12-17 (page still dated 2026-12-16, "Reviewed for
+-- December 16th") every slot table is updated for the raid (raid phase below); the pre-raid phase keeps the old lists.
+-- Ranks as on the page (Amazing / Decent / Fine are ranks of their own); text in brackets is the guide's
+-- situational upgrade, e.g. "Great (BiS Elemental)" = Great, BiS against Elementals - kept as the label.
 -- Items and their sources live in Data/Items.lua. See WarriorProtection.lua for how to add a phase.
 local _, ns = ...
 
@@ -82,14 +84,12 @@ local phase1 = {
     },
 }
 
--- Phase 1 raids (Onyxia's Lair, Hyjal Summit, Barrow Deeps). Head and shoulders follow the guide's updated tables;
--- the other slots hold only the "Raid BiS" set pick until the guide's tables are updated.
-local SET_NOTE = "The guide's ranking for this slot is not updated for the raid yet - this is its Raid BiS set pick."
+-- Phase 1 raids (Onyxia's Lair, Hyjal Summit, Barrow Deeps): the guide's per-slot tables, best to worst.
 local phaseRaid = {
     key = "t1",
     name = "Phase 1",
     sub = "Hyjal Summit",
-    source = "Wowhead - shoop - updated 2026-12-16 (work in progress)",
+    source = "Wowhead - shoop - updated 2026-12-16",
 
     slots = {
         HEAD = {
@@ -97,35 +97,91 @@ local phaseRaid = {
             { 20521, "budget", label = "Budget Pre-BiS" },
         },
         SHOULDER = {
-            { 280903, "bis", label = "BiS 2-set" }, { 278297, "bis" }, { 271956, "great", horde = 272106 },
-            { 278410, "situ", label = "Good vs Beasts" }, { 278421, "situ", label = "Good vs Elementals" },
+            { 280903, "bis", label = "BiS (2-set)" }, { 278297, "bis" }, { 271956, "great", horde = 272106 },
+            { 278421, "fine", label = "Fine (Great Elementals)" }, { 278410, "fine", label = "Fine (Great Beasts)" },
             { 22241, "good", label = "Pre-BiS" },
         },
-        NECK     = { { 279498, "bis", label = "Raid set" } },
-        BACK     = { { 18204, "bis", label = "Raid set" } },
-        CHEST    = { { 278452, "bis", label = "Raid set" } },
-        WRIST    = { { 278977, "bis", label = "Raid set" } },
-        HANDS    = { { 278537, "bis", label = "Raid set" } },
-        WAIST    = { { 278308, "bis", label = "Raid set" } },
-        LEGS     = { { 278486, "bis", label = "Raid set" } },
-        FEET     = { { 280900, "bis", label = "Raid set" } },
-        FINGER   = { { 280212, "bis", label = "Raid set" }, { 278311, "bis", label = "Raid set" } },
-        TRINKET  = { { 11815, "bis", label = "Raid set" }, { 22321, "bis", label = "Raid set" } },
-        TWOHAND  = { { 272604, "bis", label = "Raid set", alliance = 272851 } },
-        RANGED   = { { 278666, "bis", label = "Raid set" } },
+        BACK = {
+            { 18204, "bis" }, { 278215, "amazing" }, { 278412, "great" }, { 278962, "good" },
+            { 272414, "good", label = "Pre-BiS" },
+        },
+        CHEST = {
+            { 278452, "bis" }, { 252484, "amazing", label = "Amazing (Pre-BiS)" }, { 278509, "great" },
+            { 11726, "good", label = "Good (Budget Pre-BiS)" }, { 279486, "good" }, { 278935, "good" },
+            { 280902, "decent" },
+        },
+        WRIST = {
+            { 278977, "bis" }, { 278322, "amazing" }, { 278549, "great" }, { 13400, "good", label = "Pre-BiS" },
+        },
+        HANDS = {
+            { 278537, "bis" }, { 278239, "great" }, { 280209, "good" }, { 280899, "good" },
+            { 271940, "good", horde = 272095 }, { 15063, "good", label = "Pre-BiS" },
+        },
+        WAIST = {
+            { 278308, "bis" }, { 279517, "amazing" }, { 16482, "great", horde = 16547 }, { 278303, "great" },
+            { 278965, "great" }, { 278616, "good" }, { 272403, "good", label = "Pre-BiS" },
+        },
+        LEGS = {
+            { 278486, "bis" }, { 22672, "amazing", horde = 22651 }, { 278932, "good" }, { 280901, "good" },
+            { 15062, "good", label = "Pre-BiS" },
+        },
+        FEET = {
+            { 280900, "bis" }, { 278459, "amazing" }, { 278919, "great", label = "Great (BiS Elemental)" },
+            { 278930, "great", label = "Great (BiS Water)" }, { 278961, "good" },
+            { 278214, "fine", label = "Fine (Great Elemental)" }, { 226857, "good", label = "Pre-BiS" },
+        },
+        NECK = {
+            { 279498, "bis" }, { 18205, "great", label = "Great (BiS 2-set Humanoid)" }, { 278933, "great" },
+            { 278271, "great" }, { 278475, "great" }, { 18404, "good" },
+            { 278980, "good", label = "Good (Great Humanoid)" }, { 278298, "good" }, { 15411, "good", label = "Pre-BiS" },
+        },
+        FINGER = {
+            { 280212, "bis" }, { 278311, "bis" }, { 19325, "great" },
+            { 278433, "great", label = "Great (Amazing Haunted)" }, { 275981, "great" }, { 278945, "good" },
+            { 278426, "option", label = "Hit option" }, { 272408, "good", label = "Pre-BiS" },
+        },
+        TRINKET = {
+            { 11815, "bis" }, { 22321, "bis" }, { 19289, "amazing", label = "Amazing (BiS Aquatic)" },
+            { 13965, "amazing", label = "Amazing (BiS Orcs & Ogres)" },
+            { 278487, "situ", label = "Situational (BiS Beast)" }, { 13209, "situ", label = "Situational (BiS Undead)" },
+            { 13382, "situ", label = "Situational AoE (Undead)" },
+        },
+        TWOHAND = {
+            { 272604, "bis", alliance = 272851 }, { 278478, "amazing", label = "Amazing (BiS Humanoid)" },
+            { 278217, "amazing", label = "Amazing (BiS Undead & Plant)" }, { 647, "amazing", label = "Amazing (Pre-BiS)" },
+            { 278678, "great", label = "Great (Amazing Demon)" }, { 278661, "decent" },
+            { 280206, "decent", label = "Decent (Great Demon, Amazing Undead)" }, { 278669, "fine" }, { 19323, "fine" },
+            { 18520, "budget", label = "Budget Pre-BiS" },
+        },
+        RANGED = {
+            { 278666, "bis" }, { 278260, "amazing", label = "Amazing (BiS Undead)" },
+            { 228165, "great", label = "Great (Amazing Dragonkin)" }, { 19107, "good", label = "Pre-BiS" },
+            { 18323, "good", label = "Pre-BiS (Hit option)" },
+        },
     },
 
+    -- Short paraphrased notes from the guide.
     tips = {
-        HEAD = "Thaloruun (The Wild King, last boss of Hyjal Summit) beats every other helm by 1.5%+ DPS; Lionheart Helm is still second.",
+        HEAD = "Thaloruun (The Wild King, last boss of Hyjal Summit) beats Lionheart Helm by 1.5% DPS; Lionheart is still worth it until you clear the raid.",
         SHOULDER = "Shoulders of Glory and Thundercrest Pauldrons are nearly equal - take the tier piece if you also have Greaves of Glory. Enrage now rewards being crit, so Defense costs a little.",
-        NECK = SET_NOTE, BACK = SET_NOTE, CHEST = SET_NOTE, WRIST = SET_NOTE, HANDS = SET_NOTE, WAIST = SET_NOTE,
-        LEGS = SET_NOTE, FEET = SET_NOTE, FINGER = SET_NOTE, TRINKET = SET_NOTE, TWOHAND = SET_NOTE, RANGED = SET_NOTE,
+        BACK = "Eskhandar's Pelt gives Hit needed for 8% and is best vs Humanoids (pair it with Eskhandar's Collar). Drape of the Black Thorn wins when you don't need the Hit.",
+        CHEST = "Warplate of Burden is by far the best raid chest, even better with a full inventory. Timbermaw Tunic is now second.",
+        WRIST = "In full raid BiS this slot supplies Hit. With Hit to spare (e.g. Lionheart Helm) Bearclaw Bracers or Bracers of Royal Authority clearly beat the leather bracers.",
+        HANDS = "Great-Horn Gauntlets are best even without needing Hit, and better still against Beasts.",
+        WAIST = "Moonsplitter Cord helps reach 8% Hit; if you don't need the Hit, Frost Giant Belt (Hyjal trash) is better.",
+        LEGS = "Mortal King Legguards beat everything; Sentinel's Plate Legguards fall about 0.3% DPS short even when their Hit is useful.",
+        FEET = "Greaves of Glory are the go-to. Pulsewalker Boots win vs Elementals; Stillwater Striders need water, which no boss this tier uses.",
+        NECK = "Locket of Forbidden Love is the default; vs Humanoids with Eskhandar's Pelt, Eskhandar's Collar wins by about 0.7% DPS.",
+        FINGER = "Band of Fallen Ambition always. Rings are a good place for Hit; in Haunted areas without Hit needs, Loop of Lingering Echoes beats Ring of Last Light.",
+        TRINKET = "Ranked vs an unspecified target; brackets show where a trinket gets better. Hand of Justice and Heart of Wyrmthalak scale with Whirlwind targets (up to 4).",
+        TWOHAND = "Slow swords win thanks to Weaponmaster: the Rank 14 PvP swords are best. Temerabor is better vs Humanoids, Wyr'raendor vs Undead and Plants.",
+        RANGED = "Crystalstring Hornbow helps reach 8% Hit. Wraithfang Knives are better vs Undead; Dragonslayer's Javelin trades Hit for Attack Power.",
     },
 
     sets = {
         { key = "raidbis", name = "Raid BiS", short = "Raid", color = { 1.00, 0.50, 0.00 },
           icon = "Interface\\Icons\\Ability_Warrior_SavageBlow",
-          desc = "Best set currently attainable in the raids. Blizzard plans to raise Strength on raid items, so this list may still change.",
+          desc = "Best gear against an ordinary enemy with no special environment, from inside and outside the raids.",
           items = { HEAD = 278488, NECK = 279498, SHOULDER = 280903, BACK = 18204, CHEST = 278452, WRIST = 278977,
                     HANDS = 278537, WAIST = 278308, LEGS = 278486, FEET = 280900, FINGER = { 280212, 278311 },
                     TRINKET = { 11815, 22321 }, TWOHAND = 272604, RANGED = 278666 } },

@@ -888,9 +888,19 @@ local function EquippedRankBadge(slot, idx)
             if rec.slot == slot and (not best or ns.RankOrder(rec.rank) < ns.RankOrder(best.rank)) then best = rec end
         end
     end
+    local later
+    if not best then
+        -- nothing worn is on this phase's list: maybe it is on a later phase's ("P1 BiS")
+        for _, id in ipairs(ns.EquippedIn(slot)) do
+            local rec, p = ns:LaterPhaseRec(id, slot)
+            if rec and (not best or ns.RankOrder(rec.rank) < ns.RankOrder(best.rank)) then best, later = rec, p end
+        end
+    end
     if not best then return Color(C.dim, "-"), false end
     local r, g, b = ns.RankColor(best.rank)
-    return "|c" .. ns.Hex(r, g, b) .. ns.RankLabel(best) .. "|r", ns.IsTop(best)
+    local text = "|c" .. ns.Hex(r, g, b) .. ns.RankLabel(best) .. "|r"
+    if later then text = Color(C.dim, ns.PhaseShort(later)) .. " " .. text end
+    return text, ns.IsTop(best)
 end
 
 local function SetEquippedCount(set, idx)
@@ -1124,9 +1134,12 @@ function UI:ShowSlot(slot, phase, idx)
             local link = GetInventoryItemLink("player", inv) or ("item " .. id)
             local rank
             for _, rec in ipairs(idx.byItem[id] or {}) do if rec.slot == slot then rank = rec end end
+            local later
+            if not rank then rank, later = ns:LaterPhaseRec(id, slot) end
             if rank then
                 local r, g, b = ns.RankColor(rank.rank)
-                tinsert(wearing, link .. " |c" .. ns.Hex(r, g, b) .. "(" .. ns.RankLabel(rank) .. ")|r")
+                local prefix = later and (later.name .. ": ") or ""
+                tinsert(wearing, link .. " |c" .. ns.Hex(r, g, b) .. "(" .. prefix .. ns.RankLabel(rank) .. ")|r")
             else
                 tinsert(wearing, link .. Color(C.dim, " (not on the list)"))
             end
