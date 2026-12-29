@@ -1,6 +1,6 @@
 -- Protection Warrior talent builds.
 -- Source of truth: Icy Veins "WoW Forever Protection Warrior - Spec, Builds, and Talents" (Abide),
--- https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-spec-builds-talents  (updated 2026-11-16)
+-- https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-spec-builds-talents  (updated 2026-12-20)
 -- Format: see Data/Wowhead/WarriorProtectionTalents.lua. Icy Veins gives no talent order: builds have no `order`.
 -- Points read from the embedded calculators (`section.tbctalent`: input value + data-spell per talent).
 local _, ns = ...
@@ -10,8 +10,8 @@ local I = "Interface\\Icons\\"
 ns:AddTalents("WARRIOR_PROTECTION", "icyveins", {
     url = "https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-spec-builds-talents",
     author = "Abide",
-    updated = "2026-11-16",
-    credit = "Icy Veins - Abide - updated 2026-11-16",
+    updated = "2026-12-20",
+    credit = "Icy Veins - Abide - updated 2026-12-20",
 
     groups = {
         -------------------------------------------------------------------
@@ -20,21 +20,22 @@ ns:AddTalents("WARRIOR_PROTECTION", "icyveins", {
             builds = {
                 {
                     key = "raid", name = "Raid", icon = I .. "INV_Shield_05",
-                    summary = "The recommended raid build: defensive, with more points into reducing incoming damage.",
+                    summary = "The recommended raid build, built around Rage: cheaper attacks and more Rage from every "
+                        .. "block, dodge, parry and swing.",
                     notes = {
-                        "Deflection and Anticipation reduce melee damage taken; Improved Shield Wall brings Shield "
-                            .. "Wall down to a 4-minute cooldown.",
-                        "Shield Specialization and Master of Defense give Rage when you block, dodge or parry with a "
-                            .. "shield - it pays for Shield Slam and Revenge (Thunder Clap and Cleave for packs).",
-                        "Fury points: Cruelty for crit, Enrage for 10% physical damage after you take a hit, "
-                            .. "Lingering Rage so your Rage drains later between pulls.",
-                        "Short on Rage? 1 point Improved Shield Wall to Focused Rage; 5 Anticipation to 3 Improved "
-                            .. "Thunder Clap + 2 Improved Sunder Armor; Lingering Rage to Unbridled Wrath; 1 Deflection "
-                            .. "to Reckless Swings. Rarely needed in raids, where taking damage gives plenty of Rage.",
+                        "Focused Rage and Improved Sunder Armor together save 6 Rage on every Sunder Armor.",
+                        "2/2 Improved Shield Wall brings Shield Wall down to a 4-minute cooldown; with one point "
+                            .. "fewer it is 9 min 30 s.",
+                        "Shield Specialization and Master of Defense give Rage when you block, dodge or parry.",
+                        "Enrage: 30% chance for +10% physical damage for 12 s when you are hit; a crit taken "
+                            .. "always triggers +25%.",
+                        "Off-tanking: Unbridled Wrath and Reckless Swings (four hits within 8 s give 20 extra "
+                            .. "Rage) keep you going. Save Rage for Shield Slam when you take over.",
                     },
-                    points = { 16462, 5,  12320, 5,  1323964, 5,  12317, 5,  12298, 5,  12297, 5,  12797, 3,  12975, 1,
-                        1310316, 2,  12792, 3,  1310317, 1,  12312, 2,  12809, 1,  29787, 2,  16538, 5,  23922, 1 },
-                    calc = "https://www.icy-veins.com/wow-forever/warrior-talent-calculator#tc-zzzzzBBBBBEFFCCCHHHJLLMNNOOOOOP11111iiiiijjjjjqqqqq~70755-d1899b7d",
+                    points = { 12282, 3,  12320, 5,  12322, 5,  12317, 5,  1329555, 1,  12298, 5,  12797, 3,  12287, 2,
+                        12975, 1,  1310316, 2,  12792, 3,  12308, 3,  1310317, 1,  12312, 2,  12809, 1,  29787, 3,
+                        16538, 5,  23922, 1 },
+                    calc = "https://www.icy-veins.com/wow-forever/warrior-talent-calculator#tc-zzzzzCCCDDEFFHHHIIIJLLMNNNOOOOOPiiiiikkkkkqqqqqQ000~71427-116dcc74",
                 },
             },
         },

@@ -1,6 +1,6 @@
 -- Fury Warrior BiS data.
 -- Source of truth: Wowhead "Fury Warrior DPS Best in Slot (BiS) Gear - WoW: Forever",
--- https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear  (Babyhoof, updated 2026-12-16)
+-- https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear  (Babyhoof, updated 2026-12-26)
 -- Since 2026-12-16 the per-slot tables include raid items; the pre-raid phase below keeps the earlier lists
 -- (its "Pre Raid BiS" set is unchanged).
 -- Items and their sources live in Data/Items.lua. See WarriorProtection.lua for how to add a phase.
@@ -99,44 +99,52 @@ local phaseRaid = {
     key = "t1",
     name = "Phase 1",
     sub = "Hyjal Summit",
-    source = "Wowhead - Babyhoof - updated 2026-12-16",
+    source = "Wowhead - Babyhoof - updated 2026-12-26",
 
     slots = {
         HEAD = {
-            { 278488, "bis" }, { 12640, "bis" }, { 280904, "great" }, { 278258, "great" },
-            { 12587, "good" }, { 20521, "good" }, { 11735, "good" },
+            { 278488, "bis" }, { 12640, "bis" }, { 280904, "great" }, { 278258, "great" }, { 12587, "good" },
+            { 20521, "good" }, { 11735, "good" },
         },
         SHOULDER = {
-            { 280903, "bis" }, { 22241, "bis" }, { 12927, "great" }, { 14503, "good" }, { 20517, "option" },
+            { 278915, "bis" }, { 280903, "bis" }, { 22241, "great" }, { 12927, "great" }, { 14503, "good" },
+            { 20517, "option" },
         },
         BACK = {
-            { 18204, "bis" }, { 278412, "bis" }, { 272414, "great" }, { 13340, "great" }, { 11626, "good" }, { 22337, "option" },
+            { 18204, "bis" }, { 278412, "bis" }, { 278215, "great" }, { 272414, "great" }, { 13340, "great" },
+            { 11626, "good" }, { 22337, "option" },
         },
         CHEST = {
-            { 278452, "bis" }, { 252484, "bis" }, { 252483, "great" }, { 11726, "good" }, { 13944, "option" },
+            { 278452, "bis" }, { 278509, "great" }, { 252484, "great" }, { 252483, "great" }, { 11726, "good" },
+            { 13944, "option" },
         },
         WRIST = {
             { 278977, "bis" }, { 278322, "bis" }, { 278549, "bis" }, { 12936, "great" }, { 19578, "great" },
-            { 13400, "good" }, { 18375, "option" },
+            { 13400, "good" }, { 18375, "option" }, { 278948, "set" },
         },
         HANDS = {
-            { 278537, "bis" }, { 272095, "great", alliance = 271940 }, { 15063, "great" }, { 226861, "good" }, { 19049, "option" },
+            { 278537, "bis" }, { 280899, "great" }, { 278239, "great" }, { 272095, "good", alliance = 271940 },
+            { 15063, "good" }, { 226861, "good" }, { 19049, "option" },
         },
         WAIST = {
-            { 278308, "bis" }, { 272403, "great" }, { 272791, "good", horde = 272512 }, { 13959, "good" },
+            { 278308, "bis" }, { 279517, "great" }, { 278965, "great" }, { 272403, "great" },
+            { 272791, "good", horde = 272512 }, { 13959, "good" },
         },
         LEGS = {
-            { 278486, "bis" }, { 15062, "great" }, { 22672, "great", horde = 22651 }, { 13498, "good" }, { 226859, "option" },
+            { 278486, "bis" }, { 22672, "great", horde = 22651 }, { 15062, "great" }, { 280901, "good" },
+            { 13498, "good" }, { 226859, "option" },
         },
         FEET = {
-            { 280900, "bis" }, { 287033, "great" }, { 226857, "great" }, { 12555, "good" }, { 13967, "good" },
+            { 278459, "bis" }, { 280900, "bis" }, { 278930, "great" }, { 287033, "great" }, { 226857, "great" },
+            { 12555, "good" }, { 13967, "good" },
         },
         NECK = {
-            { 279498, "bis" }, { 18404, "great" }, { 15411, "great" }, { 19491, "great" }, { 22150, "good" }, { 12929, "option" },
+            { 279498, "bis" }, { 18205, "bis" }, { 18404, "great" }, { 15411, "great" }, { 19491, "great" },
+            { 22150, "good" }, { 12929, "option" },
         },
         FINGER = {
-            { 280212, "bis" }, { 278311, "bis" }, { 272408, "great" }, { 19325, "good" }, { 12548, "good" },
-            { 13098, "good" }, { 17713, "good" },
+            { 280212, "bis" }, { 278311, "bis" }, { 278433, "great" }, { 19325, "great" }, { 272408, "good" },
+            { 12548, "good", label = "Good (Alliance Only)" }, { 13098, "good" },
         },
         TRINKET = {
             { 19289, "bis" }, { 13965, "bis" }, { 22321, "bis" }, { 13209, "good" }, { 272437, "option" },
@@ -147,11 +155,12 @@ local phaseRaid = {
             { 19104, "good", horde = 19103 }, { 6622, "good" }, { 13361, "good" },
         },
         TWOHAND = {
-            { 278217, "bis" }, { 647, "bis" }, { 12592, "great" }, { 19323, "great" }, { 13505, "great" }, { 18520, "good" },
+            { 278217, "bis" }, { 647, "bis" }, { 12592, "great" }, { 19323, "great" }, { 13505, "great" },
+            { 18520, "good" },
         },
         OFFHAND = {
-            { 278224, "bis" }, { 22384, "great" }, { 871, "great" }, { 19104, "good", horde = 19103 }, { 12939, "good" },
-            { 15806, "good" },
+            { 18202, "bis" }, { 278224, "great" }, { 22384, "great" }, { 871, "great" },
+            { 19104, "good", horde = 19103 }, { 12939, "good" }, { 15806, "good" }, { 276786, "set" },
         },
         RANGED = {
             { 278666, "bis" }, { 19107, "great" }, { 12651, "great" }, { 18323, "great" }, { 280020, "great" },
@@ -161,28 +170,27 @@ local phaseRaid = {
     -- Short paraphrased notes from the guide.
     tips = {
         HEAD = "Thaloruun is only a hair ahead of Lionheart Helm and needs big Hit swaps plus very rare items. The tier helm loses to Lionheart.",
-        SHOULDER = "Tier shoulders are ideal, but only a small gain over the next best option.",
+        SHOULDER = "Pauldrons of Shattered Summits are best, but not far ahead of the tier shoulders - especially with a second tier piece.",
         BACK = "The two raid cloaks are almost equal; Eskhandar's Pelt edges ahead against humanoids.",
-        CHEST = "Warplate of Burden is the best chest even without its special conditions. Its drop location is not known yet.",
-        WRIST = "The three raid bracers are nearly identical - take the one that helps your Hit cap.",
+        CHEST = "Warplate of Burden is the best chest even without its special conditions.",
+        WRIST = "The raid bracers are nearly identical, Nightwarden Bindings slightly ahead - take the one that helps your Hit cap.",
         WAIST = "Moonsplitter Cord leads, but the other belts are within single-digit DPS.",
         LEGS = "Mortal King Legguards far outclass every other leg option this tier.",
-        FEET = "Tier boots - one of the two ideal slots for the 2-piece bonus.",
-        NECK = "Locket of Forbidden Love is best, but it is an ultra-rare item level 75 chase drop.",
-        FINGER = "Band of Fallen Ambition's drop location is not known yet.",
+        FEET = "Tier boots are the ideal slot for the 2-piece bonus. Direclaw Greaves win by 1 Strength, but cost survivability, are harder to get and give no set bonus.",
+        NECK = "Locket of Forbidden Love is an ultra-rare item level 75 chase drop. Eskhandar's Collar shines with its 3-piece set or against humanoids.",
         TRINKET = "Depends on fight length, enemy type and biome; Blackhand's Breadth and Heart of Wyrmthalak are the general picks.",
         MAINHAND = "Prefer a slow main hand for extra-attack effects like Windfury Totem. Enemy- or biome-conditional weapons usually win where they apply.",
         TWOHAND = "Dual wield is slightly ahead, but a two-hander is a valid option.",
-        OFFHAND = "Off-hand speed barely matters - look for good procs and stats.",
+        OFFHAND = "Any 51 DPS one-hander is fine in the off hand; enemy- or biome-conditional weapons win where they apply.",
     },
 
     sets = {
         { key = "raidbis", name = "Raid BiS", short = "Raid", color = { 1.00, 0.50, 0.00 },
           icon = "Interface\\Icons\\Ability_Warrior_InnerRage",
-          desc = "Dual-wield Phase 1 raid set: Tier 1 shoulders and boots plus raid drops.",
-          items = { HEAD = 278488, NECK = 279498, SHOULDER = 280903, BACK = 18204, CHEST = 278452, WRIST = 278977,
-                    HANDS = 278537, WAIST = 278308, LEGS = 278486, FEET = 280900, FINGER = { 280212, 278311 },
-                    TRINKET = { 19289, 22321 }, MAINHAND = 17068, OFFHAND = 278224, RANGED = 278666 } },
+          desc = "Dual-wield Phase 1 raid set: raid drops in every slot, plus the best conditional trinkets.",
+          items = { HEAD = 278488, NECK = 279498, SHOULDER = 278915, BACK = 18204, CHEST = 278452, WRIST = 278948,
+                    HANDS = 278537, WAIST = 278308, LEGS = 278486, FEET = 278459, FINGER = { 280212, 278311 },
+                    TRINKET = { 19289, 22321 }, MAINHAND = 17068, OFFHAND = 276786, RANGED = 278666 } },
     },
 }
 

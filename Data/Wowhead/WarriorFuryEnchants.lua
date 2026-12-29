@@ -1,16 +1,14 @@
 -- Fury Warrior enchants.
 -- Source of truth: Wowhead "Fury Warrior Enchants & Consumables - WoW: Forever" (Babyhoof),
--- https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps  (updated 2026-12-08)
+-- https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps  (updated 2026-12-25)
 -- One "Best" enchant per slot. Field reference: Data/Wowhead/WarriorProtectionEnchants.lua.
--- Left out on purpose: the guide's Neck row names "Enchant Weapon - Crusader", which cannot go on a necklace
--- (an error on the page) - add the neck once the guide is fixed.
 local _, ns = ...
 
 ns:AddEnchants("WARRIOR_FURY", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps",
     author = "Babyhoof",
-    updated = "2026-12-08",
-    credit = "Wowhead - Babyhoof - updated 2026-12-08",
+    updated = "2026-12-25",
+    credit = "Wowhead - Babyhoof - updated 2026-12-25",
 
     groups = {
         {
@@ -19,6 +17,9 @@ ns:AddEnchants("WARRIOR_FURY", "wowhead", {
             cats = {
                 { key = "HEAD", label = "Head", gear = "HEAD", items = {
                     { 18329, "Arcanum of Rapidity", "pick", effect = "+1% haste (head or legs)" },
+                } },
+                { key = "NECK", label = "Neck", gear = "NECK", items = {
+                    { 1249019, "Enchant Necklace - Strength", "pick", spell = true, effect = "+5 Strength" },
                 } },
                 { key = "SHOULDER", label = "Shoulders", gear = "SHOULDER", items = {
                     { 18182, "Chromatic Mantle of the Dawn", "pick", effect = "+5 all resistances" },

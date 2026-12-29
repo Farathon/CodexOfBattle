@@ -1,21 +1,27 @@
-## Codex of Battle 1.7.0: Updated raid lists for Protection and Arms
+## Codex of Battle 1.8.0: Icy Veins raid lists and a full guide refresh
 
-The Wowhead Protection and Arms guides have been updated for the Phase 1 raids, and the codex follows them.
+Icy Veins now has raid gear lists, and every Wowhead and Icy Veins guide the codex uses has been checked again and brought up to date.
 
 ### New
-- **Wowhead Arms raid lists:** every slot is now fully ranked for Phase 1, from best to worst, including the guide's situational picks. A label like "Great (BiS Elemental)" means the item is ranked Great, but is BiS against Elementals.
-- **New ranks Amazing, Decent and Fine**, used by the Arms guide.
-- **Wowhead Protection raid lists:** head, shoulders, back, chest, wrist and hands are now fully ranked for Phase 1, mixing raid and pre-raid items. The remaining slots still show the raid sets' picks.
-- **Quel'Serrar** for Protection (Phase 1 main hand, Great). The guide doesn't list it yet; its tooltip marks it as the codex's own addition.
-- **Gear from a later phase is recognized.** If you wear an item that isn't on the phase you are viewing but is on a later one, the codex now shows it, e.g. "P1 BiS" in the slot list and "(Phase 1: BiS)" next to what you wear, instead of "not on the list". Item tooltips fall back to the later phase too, and the chat hint on dungeon entry no longer suggests items for a slot where you already wear a later phase's top pick.
+- **Icy Veins raid lists:** Phase 1 - Hyjal Summit is now available from both sources. Every slot shows the guide's raid, pre-raid and affordable picks together.
+- **Icy Veins raid sets:** Balanced, Threat and Survivability for Protection, and a Raid BiS set for Arms and Fury, each with its own enchants.
+- **Wowhead Protection raid lists are complete:** waist, legs, feet, neck, rings, trinkets, weapons, shields and ranged are now fully ranked too.
+- **Drop sources filled in:** every raid item in the codex now shows its boss, for example Warplate of Burden (Nythus the Dreambound) and Band of Fallen Ambition (The Wild King). The Tier 1 gloves and leggings tokens now list the Dire Maul items their quests ask for.
 
 ### Changes
-- **Protection Offensive raid set** follows the updated guide: Thaloruun, Locket of Forbidden Love, Bracers of Royal Authority, Mortal King Legguards, Band of Fallen Ambition with Gloomrunner's Ring, and Ironfoe.
-- **Protection enchants:** the defensive pick for chest, hands and legs is now the Wild Leather Armor Kit.
-- **Tier 1 gloves and leggings tokens** now have a drop location: Corrupted Gloves of the Harbinger from Ravus and Darlissa, Corrupted Leggings of the Harbinger from Sonya Darkhallow (both Barrow Deeps).
-- **Horde versions** of the Rank 8 PvP pieces: General's Plate Armguards and General's Plate Girdle stand in for the Marshal's pieces.
+- **Wowhead Fury:** new raid rankings and a new raid set with Pauldrons of Shattered Summits, Destructive Bindings, Direclaw Greaves and Quel'Shalla. The hit target is now 8% (was 9%).
+- **Wowhead Protection:** updated Balanced and Offensive raid sets. Quel'Serrar is now in the guide, ranked Option, and replaces the codex's own Great rating.
+- **Wowhead Arms:** Vest of the Lightless Sky moves up to Amazing.
+- **Icy Veins Protection:** the pre-raid lists and all six pre-raid sets are rewritten after the updated guide.
+- **Talents:** new Wowhead builds for Arms (Standard and Leveling) and Fury (Dual Wield), and new Icy Veins builds for Protection (Raid), Arms and Fury. Iron Will now has 3 ranks.
+- **Consumables:** the Flasks of Natural Precision, Accuracy and Aggression, Elemental Sharpening Stone, Caustic Smog and Dragonfire potions, and updated healing potion amounts.
+- **Enchants:** updated lists for all specs, including Lesser Arcanum of Constitution, Wild Leather Armor Kit and the new shield enchants for Protection.
+- **Stats:** updated caps and values, such as 15 Health per Stamina for Icy Veins Protection and the 17% off-hand hit cap for Icy Veins Fury.
+
+### Good to know
+- The Wowhead Protection PvP build shows 43 of 51 points: the guide's calculator has not caught up with the Iron Will change yet. The build's notes say so.
 
 ### Install / update
-Download `CodexOfBattle-1.7.0.zip` and extract the `CodexOfBattle` folder into `World of Warcraft\_forever_\Interface\AddOns\`, replacing the old one. A `/reload` is enough when updating from 1.6.0.
+Download `CodexOfBattle-1.8.0.zip` and extract the `CodexOfBattle` folder into `World of Warcraft\_forever_\Interface\AddOns\`, replacing the old one. A `/reload` is enough when updating from 1.7.0.
 
 *Codex of Battle is a fan-made addon and is not affiliated with or endorsed by Wowhead, Icy Veins or Blizzard Entertainment.*

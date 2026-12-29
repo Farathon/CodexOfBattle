@@ -1,6 +1,6 @@
 -- Protection Warrior consumables.
 -- Source of truth: Wowhead "Protection Warrior Best Enchants & Consumables - WoW: Forever" (Riyani),
--- https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank  (updated 2026-12-04)
+-- https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank  (updated 2026-12-18)
 -- The enchant half of that page lives in WarriorProtectionEnchants.lua.
 --
 -- FIELDS
@@ -17,8 +17,8 @@ local _, ns = ...
 ns:AddConsumables("WARRIOR_PROTECTION", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank",
     author = "Riyani",
-    updated = "2026-12-04",
-    credit = "Wowhead - Riyani - updated 2026-12-04",
+    updated = "2026-12-18",
+    credit = "Wowhead - Riyani - updated 2026-12-18",
     intro = "Consumables matter more in Forever than in most versions of the game, but not all of them are "
         .. "mandatory - some only make sense for hardcore raiding.",
 
@@ -43,16 +43,15 @@ ns:AddConsumables("WARRIOR_PROTECTION", "wowhead", {
                   } },
                 { key = "weapon", label = "Weapon Buffs", limit = "Limit: 1 per weapon",
                   items = {
-                    { 12643, "Dense Weightstone", "mid", type = "Damage / Threat", note = "Blunt weapons" },
-                    { 12404, "Dense Sharpening Stone", "mid", type = "Damage / Threat", note = "Edged weapons" },
-                    { 3829, "Frost Oil", "alt", type = "Damage / Threat" },
-                    { 3824, "Shadow Oil", "alt", type = "Damage / Threat" },
+                    { 18262, "Elemental Sharpening Stone", "mid", type = "Damage / Threat", note = "+2% crit for 30 min" },
+                    { 12643, "Dense Weightstone", "alt", type = "Damage / Threat", note = "Blunt weapons" },
+                    { 12404, "Dense Sharpening Stone", "alt", type = "Damage / Threat", note = "Edged weapons" },
                   } },
                 { key = "flask", label = "Flasks", limit = "Limit: 1 total",
                   items = {
-                    { 274275, "Flask of Natural Precision", "high", type = "Stamina & Expertise",
-                      note = "Extremely strong - take it first unless you really need the extra health." },
                     { 13510, "Flask of the Titans", "high", type = "Health" },
+                    { 274275, "Flask of Natural Precision", "high", type = "Stamina & Expertise",
+                      note = "Extremely strong, above all before you reach the 6.5% Expertise soft cap." },
                     { 13513, "Flask of Chromatic Resistance", "minor", type = "Magic Resistance" },
                   } },
                 { key = "elixir", label = "Elixirs & Juju", limit = "Limit: 1 per buff type",
@@ -118,6 +117,7 @@ ns:AddConsumables("WARRIOR_PROTECTION", "wowhead", {
                     { 2459, "Swiftness Potion", "situ", type = "Utility" },
                     { 5634, "Free Action Potion", "situ", type = "Utility" },
                     { 20008, "Living Action Potion", "situ", type = "Utility" },
+                    { 9036, "Magic Resistance Potion", "situ", type = "Magic Protection" },
                     { 13457, "Greater Fire Protection Potion", "situ", type = "Magic Protection" },
                     { 13456, "Greater Frost Protection Potion", "situ", type = "Magic Protection" },
                     { 13458, "Greater Nature Protection Potion", "situ", type = "Magic Protection" },
@@ -174,7 +174,6 @@ ns:AddConsumables("WARRIOR_PROTECTION", "wowhead", {
                     { 9187, "Elixir of Greater Agility", "pick", type = "Levels 40-60", note = "Elixir" },
                     { 9206, "Elixir of Greater Strength", "pick", type = "Levels 40-60", note = "Elixir" },
                     { 18262, "Elemental Sharpening Stone", "pick", type = "Levels 40-60", note = "Weapon buff" },
-                    { 21023, "Dirge's Kickin' Chimaerok Chops", "pick", type = "Levels 40-60", note = "Food" },
                     { 250070, "Bear Bruscitti", "pick", type = "Levels 40-60", note = "Food" },
                   } },
                 { key = "lvlpotion", label = "Potions", limit = "Weakest to strongest",
@@ -186,12 +185,12 @@ ns:AddConsumables("WARRIOR_PROTECTION", "wowhead", {
                     { 250941, "Greater Frenzy Potion", "level", type = "Combat Potion", level = 35, effect = "+40 Attack Power" },
                     { 250942, "Superior Frenzy Potion", "level", type = "Combat Potion", level = 45, effect = "+56 Attack Power" },
                     { 250943, "Major Frenzy Potion", "level", type = "Combat Potion", level = 55, effect = "+80 Attack Power" },
-                    { 118, "Minor Healing Potion", "level", type = "Health Potion", level = 1, effect = "80 health" },
-                    { 858, "Lesser Healing Potion", "level", type = "Health Potion", level = 3, effect = "160 health" },
-                    { 929, "Healing Potion", "level", type = "Health Potion", level = 12, effect = "320 health" },
-                    { 1710, "Greater Healing Potion", "level", type = "Health Potion", level = 21, effect = "520 health" },
-                    { 3928, "Superior Healing Potion", "level", type = "Health Potion", level = 35, effect = "800 health" },
-                    { 13446, "Major Healing Potion", "level", type = "Health Potion", level = 45, effect = "1400 health" },
+                    { 118, "Minor Healing Potion", "level", type = "Health Potion", level = 1, effect = "88-113 health" },
+                    { 858, "Lesser Healing Potion", "level", type = "Health Potion", level = 3, effect = "175-225 health" },
+                    { 929, "Healing Potion", "level", type = "Health Potion", level = 12, effect = "350-450 health" },
+                    { 1710, "Greater Healing Potion", "level", type = "Health Potion", level = 21, effect = "569-731 health" },
+                    { 3928, "Superior Healing Potion", "level", type = "Health Potion", level = 35, effect = "875-1125 health" },
+                    { 13446, "Major Healing Potion", "level", type = "Health Potion", level = 45, effect = "1313-2188 health" },
                   } },
                 { key = "lvlelixir", label = "Elixirs", limit = "Weakest to strongest",
                   info = "Often cheap on the Auction House while people level Alchemy. Strength and Agility first.",

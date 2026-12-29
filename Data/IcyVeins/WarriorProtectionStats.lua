@@ -1,6 +1,6 @@
 -- Protection Warrior stat priority.
 -- Source of truth: Icy Veins "Forever Protection Warrior Stat Priority" (Abide),
--- https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority  (updated 2026-11-04)
+-- https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority  (updated 2026-12-20)
 -- Format: see Data/Wowhead/WarriorProtectionStats.lua.
 local _, ns = ...
 
@@ -9,8 +9,8 @@ local I = "Interface\\Icons\\"
 ns:AddStats("WARRIOR_PROTECTION", "icyveins", {
     url = "https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority",
     author = "Abide",
-    updated = "2026-11-04",
-    credit = "Icy Veins - Abide - updated 2026-11-04",
+    updated = "2026-12-20",
+    credit = "Icy Veins - Abide - updated 2026-12-20",
 
     note = "Level 60 recommendations; subject to change as Forever is updated.",
 
@@ -45,7 +45,8 @@ ns:AddStats("WARRIOR_PROTECTION", "icyveins", {
             .. "worth the most: it cuts both dodge and parry." },
         { "expertise", 14, "Expertise - parry cap", note = "14% removes a level 63 boss's parry when attacking from the front." },
         { "hit", 8, "Hit cap (weapon and shield)", note = "Melee auto attacks and special attacks against level 63 bosses." },
-        { "defense", 440, "Crit immunity", note = "440 total Defense: passive crit immunity against level 63 bosses." },
+        { "defense", 440, "Crit immunity", note = "440 total Defense: passive crit immunity (5.6%) against level 63 bosses. "
+            .. "5/5 Anticipation gives 20 of it, so 120 from gear and enchants is enough." },
     },
 
     conversions = {
@@ -54,7 +55,7 @@ ns:AddStats("WARRIOR_PROTECTION", "icyveins", {
         { "agility", "20 Agility", "1% Crit" },
         { "agility", "1 Agility", "2 Armor" },
         { "ap", "14 Attack Power", "1 auto-attack DPS" },
-        { "stamina", "1 Stamina", "10 Health" },
+        { "stamina", "1 Stamina", "15 Health" },
     },
 
     about = {
@@ -66,7 +67,7 @@ ns:AddStats("WARRIOR_PROTECTION", "icyveins", {
         strength = "2 Attack Power, and 1 Block Value per 20. Shield Slam scales with Block Value, not Attack Power.",
         ap = "Auto attacks, Revenge and Thunder Clap; Sunder Armor gains threat from Attack Power in Forever.",
         haste = "More auto attacks and more rage over time; not more rage per swing.",
-        stamina = "10 health a point before buffs; works against damage you cannot block or avoid.",
+        stamina = "15 health a point before buffs; works against damage you cannot block or avoid.",
         armor = "Cuts physical damage without relying on chance. No effect on magic.",
         avoidance = "Dodge and parry stop the hit and enable Revenge; with 2/2 Master of Defense each one gives 5 rage. "
             .. "Balance it: being hit gives full rage.",

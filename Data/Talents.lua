@@ -63,7 +63,7 @@ T(2, 7, 2, 1, 23881, "Bloodthirst", "spell_nature_bloodlust")
 -- Protection
 T(3, 1, 1, 2, 12301, "Improved Bloodrage", "ability_racial_bloodrage")
 T(3, 1, 2, 5, 12298, "Shield Specialization", "inv_shield_06")
-T(3, 1, 3, 5, 12962, "Iron Will", "spell_magic_magearmor")
+T(3, 1, 3, 3, 12962, "Iron Will", "spell_magic_magearmor")
 T(3, 2, 1, 5, 12297, "Anticipation", "spell_nature_mirrorimage")
 T(3, 2, 3, 3, 12797, "Improved Revenge", "ability_warrior_revenge")
 T(3, 2, 4, 3, 12287, "Improved Thunder Clap", "ability_thunderclap")

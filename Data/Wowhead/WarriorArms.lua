@@ -1,6 +1,6 @@
 -- Arms Warrior BiS data.
 -- Source of truth: Wowhead "Arms Warrior DPS Best in Slot (BiS) Gear - WoW: Forever",
--- https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear  (shoop, updated 2026-12-16)
+-- https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear  (shoop, updated 2026-12-18)
 -- 2026-12-16: "Raid BiS" / "Pre-Raid" set tabs. Since 2026-12-17 (page still dated 2026-12-16, "Reviewed for
 -- December 16th") every slot table is updated for the raid (raid phase below); the pre-raid phase keeps the old lists.
 -- Ranks as on the page (Amazing / Decent / Fine are ranks of their own); text in brackets is the guide's
@@ -89,7 +89,7 @@ local phaseRaid = {
     key = "t1",
     name = "Phase 1",
     sub = "Hyjal Summit",
-    source = "Wowhead - shoop - updated 2026-12-16",
+    source = "Wowhead - shoop - updated 2026-12-18",
 
     slots = {
         HEAD = {
@@ -106,7 +106,7 @@ local phaseRaid = {
             { 272414, "good", label = "Pre-BiS" },
         },
         CHEST = {
-            { 278452, "bis" }, { 252484, "amazing", label = "Amazing (Pre-BiS)" }, { 278509, "great" },
+            { 278452, "bis" }, { 278509, "amazing" }, { 252484, "amazing", label = "Amazing (Pre-BiS)" },
             { 11726, "good", label = "Good (Budget Pre-BiS)" }, { 279486, "good" }, { 278935, "good" },
             { 280902, "decent" },
         },
@@ -165,7 +165,7 @@ local phaseRaid = {
         HEAD = "Thaloruun (The Wild King, last boss of Hyjal Summit) beats Lionheart Helm by 1.5% DPS; Lionheart is still worth it until you clear the raid.",
         SHOULDER = "Shoulders of Glory and Thundercrest Pauldrons are nearly equal - take the tier piece if you also have Greaves of Glory. Enrage now rewards being crit, so Defense costs a little.",
         BACK = "Eskhandar's Pelt gives Hit needed for 8% and is best vs Humanoids (pair it with Eskhandar's Collar). Drape of the Black Thorn wins when you don't need the Hit.",
-        CHEST = "Warplate of Burden is by far the best raid chest, even better with a full inventory. Timbermaw Tunic is now second.",
+        CHEST = "Warplate of Burden is by far the best raid chest, even better with a full inventory. Timbermaw Tunic is now third, but still strong.",
         WRIST = "In full raid BiS this slot supplies Hit. With Hit to spare (e.g. Lionheart Helm) Bearclaw Bracers or Bracers of Royal Authority clearly beat the leather bracers.",
         HANDS = "Great-Horn Gauntlets are best even without needing Hit, and better still against Beasts.",
         WAIST = "Moonsplitter Cord helps reach 8% Hit; if you don't need the Hit, Frost Giant Belt (Hyjal trash) is better.",

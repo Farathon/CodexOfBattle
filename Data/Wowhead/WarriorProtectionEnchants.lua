@@ -1,21 +1,20 @@
 -- Protection Warrior enchants.
 -- Source of truth: Wowhead "Protection Warrior Best Enchants & Consumables - WoW: Forever" (Riyani),
--- https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank  (updated 2026-12-04)
+-- https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank  (updated 2026-12-18)
 -- The consumable half of that page lives in WarriorProtectionConsumables.lua.
 --
 -- Same shape as the consumables lists (see that file), plus:
 --   cat.gear = SLOT key (Core.lua ns.SLOTS) whose equipped item is checked for an enchant.
 --   entry    = { id, "Name", tier, spell = true (id is an enchanting spell, not an item), type = "role", effect = "..." }
 --   tier     = pick (the guide's choice), alt (its alternatives), level (leveling table; label = requirement).
--- Effects are short summaries of the in-game tooltips. Where the guide linked a recipe for an item-based enchant
--- (Rugged Armor Kit, spell 19057), the item is used; the Greater Agility boots enchant keeps the guide's formula item.
+-- Effects are short summaries of the in-game tooltips. The Greater Agility boots enchant keeps the guide's formula item.
 local _, ns = ...
 
 ns:AddEnchants("WARRIOR_PROTECTION", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/protection/enchants-consumables-pve-tank",
     author = "Riyani",
-    updated = "2026-12-04",
-    credit = "Wowhead - Riyani - updated 2026-12-04",
+    updated = "2026-12-18",
+    credit = "Wowhead - Riyani - updated 2026-12-18",
 
     groups = {
         -------------------------------------------------------------------
@@ -25,7 +24,7 @@ ns:AddEnchants("WARRIOR_PROTECTION", "wowhead", {
                 .. "personal preference, but some options are simply more efficient.",
             cats = {
                 { key = "HEAD", label = "Head", gear = "HEAD", items = {
-                    { 11646, "Lesser Arcanum of Voracity", "pick", type = "Defensive", effect = "+8 Stamina (head or legs)" },
+                    { 11642, "Lesser Arcanum of Constitution", "pick", type = "Defensive", effect = "+150 Health (head or legs)" },
                     { 11645, "Lesser Arcanum of Voracity", "pick", type = "Offensive", effect = "+8 Strength (head or legs)" },
                 } },
                 { key = "NECK", label = "Neck", gear = "NECK", items = {
@@ -42,8 +41,8 @@ ns:AddEnchants("WARRIOR_PROTECTION", "wowhead", {
                     { 20015, "Enchant Cloak - Superior Defense", "alt", spell = true, type = "Offensive & Defensive", effect = "+70 Armor" },
                 } },
                 { key = "CHEST", label = "Chest", gear = "CHEST", items = {
-                    { 20026, "Enchant Chest - Major Stamina", "pick", spell = true, type = "Defensive", effect = "+10 Stamina" },
-                    { 15564, "Rugged Armor Kit", "alt", type = "Defensive", effect = "+5 Stamina, +40 Armor" },
+                    { 279258, "Wild Leather Armor Kit", "pick", type = "Defensive", effect = "+4 Defense, +10 Stamina" },
+                    { 20026, "Enchant Chest - Major Stamina", "alt", spell = true, type = "Defensive", effect = "+10 Stamina" },
                     { 20025, "Enchant Chest - Greater Stats", "pick", spell = true, type = "Offensive", effect = "+4 all stats" },
                     { 252488, "Forceful Rugged Armor Kit", "alt", type = "Offensive", effect = "+10 Attack Power, +40 Armor" },
                 } },
@@ -54,21 +53,21 @@ ns:AddEnchants("WARRIOR_PROTECTION", "wowhead", {
                     { 1248599, "Enchant Bracer - Superior Agility", "alt", spell = true, type = "Offensive", effect = "+9 Agility" },
                 } },
                 { key = "HANDS", label = "Hands", gear = "HANDS", items = {
-                    { 15564, "Rugged Armor Kit", "pick", type = "Defensive", effect = "+5 Stamina, +40 Armor" },
+                    { 279258, "Wild Leather Armor Kit", "pick", type = "Defensive", effect = "+4 Defense, +10 Stamina" },
                     { 20012, "Enchant Gloves - Greater Agility", "alt", spell = true, type = "Defensive", effect = "+10 Agility" },
                     { 1248640, "Enchant Gloves - Superior Strength", "pick", spell = true, type = "Offensive", effect = "+15 Strength" },
                     { 252488, "Forceful Rugged Armor Kit", "alt", type = "Offensive", effect = "+10 Attack Power, +40 Armor" },
                     { 20012, "Enchant Gloves - Greater Agility", "alt", spell = true, type = "Offensive", effect = "+10 Agility" },
                 } },
                 { key = "LEGS", label = "Legs", gear = "LEGS", items = {
-                    { 11646, "Lesser Arcanum of Voracity", "pick", type = "Defensive", effect = "+8 Stamina (head or legs)" },
-                    { 15564, "Rugged Armor Kit", "alt", type = "Defensive", effect = "+5 Stamina, +40 Armor" },
+                    { 279258, "Wild Leather Armor Kit", "pick", type = "Defensive", effect = "+4 Defense, +10 Stamina" },
+                    { 11642, "Lesser Arcanum of Constitution", "alt", type = "Defensive", effect = "+150 Health (head or legs)" },
                     { 11645, "Lesser Arcanum of Voracity", "pick", type = "Offensive", effect = "+8 Strength (head or legs)" },
                     { 252488, "Forceful Rugged Armor Kit", "alt", type = "Offensive", effect = "+10 Attack Power, +40 Armor" },
                 } },
                 { key = "FEET", label = "Feet", gear = "FEET", items = {
-                    { 20020, "Enchant Boots - Greater Stamina", "pick", spell = true, type = "Defensive", effect = "+7 Stamina" },
-                    { 15564, "Rugged Armor Kit", "alt", type = "Defensive", effect = "+5 Stamina, +40 Armor" },
+                    { 279258, "Wild Leather Armor Kit", "pick", type = "Defensive", effect = "+4 Defense, +10 Stamina" },
+                    { 20020, "Enchant Boots - Greater Stamina", "alt", spell = true, type = "Defensive", effect = "+7 Stamina" },
                     { 16245, "Formula: Enchant Boots - Greater Agility", "pick", type = "Offensive", effect = "+7 Agility" },
                     { 252488, "Forceful Rugged Armor Kit", "alt", type = "Offensive", effect = "+10 Attack Power, +40 Armor" },
                     { 1328948, "Enchant Boots - Speed", "pick", spell = true, type = "Utility", effect = "+8% movement speed" },
@@ -85,10 +84,11 @@ ns:AddEnchants("WARRIOR_PROTECTION", "wowhead", {
                     { 5421, "Fiery Blaze Enchantment", "pick", type = "AoE", effect = "15% chance: 9-13 Fire damage to enemies within 3 yd" },
                 } },
                 { key = "SHIELD", label = "Shield", gear = "OFFHAND", items = {
-                    { 20017, "Enchant Shield - Greater Stamina", "pick", spell = true, type = "Defensive", effect = "+9 Stamina" },
-                    { 13817, "Enchant Shield - Stamina", "alt", spell = true, type = "Defensive", effect = "+7 Stamina" },
+                    { 1219581, "Enchant Shield - Excellent Stamina", "pick", spell = true, type = "Defensive", effect = "+12 Stamina" },
+                    { 20017, "Enchant Shield - Greater Stamina", "alt", spell = true, type = "Defensive", effect = "+9 Stamina" },
                     { 13689, "Enchant Shield - Lesser Block", "alt", spell = true, type = "Defensive", effect = "+2% block chance" },
                     { 12645, "Thorium Shield Spike", "pick", type = "Offensive", effect = "20-30 damage per block" },
+                    { 1220623, "Enchant Shield - Critical Strike", "pick", spell = true, type = "Offensive", effect = "+1% crit chance" },
                     { 7967, "Mithril Shield Spike", "alt", type = "Offensive", effect = "16-20 damage per block" },
                 } },
             },

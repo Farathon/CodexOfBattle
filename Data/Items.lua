@@ -113,8 +113,8 @@ I(13502,  "Handcrafted Mastersmith Girdle",  S.Drop("Upper Blackrock Spire", "Go
 I(20041,  "Highlander's Plate Girdle",       S.Rep("The League of Arathor", "Honored", "Arathi Basin"), ALLY)
 I(20204,  "Defiler's Plate Girdle",          S.Rep("The Defilers", "Honored", "Arathi Basin"), HORDE)
 I(13959,  "Omokk's Girth Restrainer",        S.Quest("Maxwell's Mission / Warlord's Command", "Lower Blackrock Spire"))
-I(272791, "Premier Knight-Captain's Plate Girdle", S.PvP("Honor rank 9 reward", "PvP Honor Ranks"), ALLY)
-I(272512, "Premier Legionnaire's Mortarplate Girdle", S.PvP("Honor rank 9 reward", "PvP Honor Ranks"), HORDE)
+I(272791, "Premier Knight-Captain's Plate Girdle", S.PvP("Rank 8: Premier Emboldened Belt Seal + 1500 Honor + Premier Plate Girdle", "PvP Honor Ranks"), ALLY)
+I(272512, "Premier Legionnaire's Mortarplate Girdle", S.PvP("Rank 8: Premier Emboldened Belt Seal + 1500 Honor + Premier Mortarplate Girdle", "PvP Honor Ranks"), HORDE)
 
 ---------------------------------------------------------------------------
 -- Legs
@@ -178,6 +178,7 @@ I(272437, "Adaptive Combat Assistant",       S.Reals(125))
 I(18466,  "Royal Seal of Eldre'Thalas",      S.Quest("Codex of Defense", "Dire Maul: North", "warrior book turn-in"))
 I(22321,  "Heart of Wyrmthalak",             S.Drop("Lower Blackrock Spire", "Overlord Wyrmthalak"))
 I(19289,  "Darkmoon Card: Maelstrom",        S.Darkmoon("Elementals Deck turn-in"))
+I(19287,  "Darkmoon Card: Heroism",          S.Darkmoon("Warlords Deck turn-in"))
 I(272440, "Defender's Grip Stabilizer",      S.Reals(125))
 I(280065, "Behemoth Bones",                  S.Drop("Blackmaw Hold", "Blackmaw Behemoth"))
 I(11815,  "Hand of Justice",                 S.Drop("Blackrock Depths", "Emperor Dagran Thaurissan"))
@@ -210,6 +211,7 @@ I(19103,  "Frostbite",                       S.Rep("Frostwolf Clan", "Revered", 
 I(6622,   "Sword of Zeal",                   S.BoE("World BoE - Auction House"))
 I(13361,  "Skullforge Reaver",               S.Drop("Stratholme: Undead", "Baron Rivendare"))
 I(871,    "Flurry Axe",                      S.BoE("World BoE - Auction House"))
+I(14555,  "Alcor's Sunrazor",               S.BoE("World BoE - Auction House"))
 
 ---------------------------------------------------------------------------
 -- Two-hand weapons
@@ -293,9 +295,9 @@ I(13375,  "Crest of Retribution",            S.Drop("Stratholme: Undead", "Ramst
 I(18738,  "Carapace Spine Crossbow",         S.Drop("Stratholme: Undead", "Nerub'enkan"))
 
 ---------------------------------------------------------------------------
--- Phase 1 raids: Onyxia's Lair, Hyjal Summit, Barrow Deeps (Wowhead raid BiS lists, 2026-12-15/16).
--- Boss loot cross-checked with DungeonJournal Systems/Raids.lua. Where DungeonJournal does not list an item
--- (Locket of Forbidden Love, Mortal King Legguards) the boss named by Wowhead is used.
+-- Phase 1 raids: Onyxia's Lair, Hyjal Summit, Barrow Deeps (Wowhead raid BiS lists since 2026-12-15, Icy Veins raid
+-- sets since 2026-12-17). Boss loot cross-checked with DungeonJournal Systems/Raids.lua, which decides (2026-12-28: it
+-- lists every raid drop below).
 ---------------------------------------------------------------------------
 -- Tier 1 (Battlegear / Battleplate of Glory): bosses drop a Corrupted ... of the Harbinger token
 -- (Warrior, Shaman, Warlock), turned in with two dungeon items at Loren Ravenlock, Mount Hyjal.
@@ -306,9 +308,9 @@ local TOK_SHOULDER = { "Corrupted Pauldrons of the Harbinger",  279030, "Hyjal S
 local TOK_CHEST    = { "Corrupted Chestguard of the Harbinger", 279026, "Hyjal Summit", "The Wild King",
                        "token quest needs the Direhorn Matriarch's Heart + Stone Heart of the Watcher (Shaper's Terrace)" }
 local TOK_HANDS    = { "Corrupted Gloves of the Harbinger",     279036, "Barrow Deeps", "Ravus and Darlissa",
-                       "token quest not known yet" }
+                       "token quest needs the Blood of Immol'thar (Dire Maul: West)" }
 local TOK_LEGS     = { "Corrupted Leggings of the Harbinger",   279039, "Barrow Deeps", "Sonya Darkhallow",
-                       "token quest not known yet" }
+                       "token quest needs the Crown Jewels of Eldre'Thalas (Gordok tribute, Dire Maul: North)" }
 local TOK_FEET     = { "Corrupted Boots of the Harbinger",      279042, "Hyjal Summit", "Tracker Stillwind",
                        "token quest needs an Everfrost Sample + Gandling's Signet Ring (Scholomance)" }
 local function T(tok) return S.Tier(tok[1], tok[2], tok[3], tok[4], tok[5]) end
@@ -318,6 +320,7 @@ I(280904, "Helm of Glory",                   T(TOK_HEAD))
 I(280909, "Pauldrons of Glory",              T(TOK_SHOULDER))
 I(280903, "Shoulders of Glory",              T(TOK_SHOULDER))
 I(280902, "Breastplate of Glory",            T(TOK_CHEST))
+I(280908, "Chestguard of Glory",             T(TOK_CHEST))
 I(280905, "Handguards of Glory",             T(TOK_HANDS))
 I(280899, "Gauntlets of Glory",              T(TOK_HANDS))
 I(280907, "Legguards of Glory",              T(TOK_LEGS))
@@ -331,66 +334,90 @@ I(278315, "Helm of the Unbreakable",         S.Drop("Hyjal Summit", "Elder Minde
 I(278258, "Greathelm of the Colossus",       S.Drop("Hyjal Summit", "Time-Lost Battalion"))
 I(278297, "Thundercrest Pauldrons",          S.Drop("Hyjal Summit", "Sylvestris Dusksong"))
 I(278410, "Spaulders of the King's Hunt",    S.Drop("Hyjal Summit", "Tracker Stillwind"))
+I(278915, "Pauldrons of Shattered Summits",  S.Drop("Barrow Deeps", "Umbrinoth"))
 I(278421, "Spaulders of Lost Paths",         S.Drop("Hyjal Summit", "Old Gloomlurker"))
 I(278412, "Cloak of the Unerring",           S.Drop("Hyjal Summit", "Tracker Stillwind"))
 I(278550, "Regent's Veil",                   S.Drop("Onyxia's Lair", "Onyxia"))
 I(18204,  "Eskhandar's Pelt",                S.Drop("Barrow Deeps", "Chillhowl"))
 I(278215, "Drape of the Black Thorn",         S.Drop("Hyjal Summit", "Bandalar"))
-I(278446, "Cloak of the Verdant Conclave",   S.Drop("Hyjal Summit", "Mave Whisperwind"))
+I(278446, "Cloak of the Verdant Conclave",   S.Drop("Hyjal Summit", "Mave Whisperwind (Council of Thorns)"))
 I(278962, "Omenfur Pelt",                    S.Drop("Barrow Deeps", "Elder Tangleclaw"))
-I(278979, "Warden's Resolve",                S.Drop("Barrow Deeps", nil, "boss not known yet"))
+I(278979, "Warden's Resolve",                S.Drop("Barrow Deeps", "Sonya Darkhallow"))
 I(279486, "Dynastic Breastplate",            S.Drop("Hyjal Summit", "Ancient of Decay"))
 I(278509, "Vest of the Lightless Sky",       S.Drop("Hyjal Summit", "Bandalar"))
 I(278935, "Scarletfang Vest",                S.Drop("Barrow Deeps", "Khalith the Dreadspinner"))
-I(278452, "Warplate of Burden",              S.Unknown("boss not known yet"))
+I(278452, "Warplate of Burden",              S.Drop("Hyjal Summit", "Nythus the Dreambound"))
 I(278549, "Bracers of Royal Authority",      S.Drop("Onyxia's Lair", "Onyxia"))
 I(278322, "Bearclaw Bracers",                S.Drop("Hyjal Summit", "Elder Minderel"))
+I(278445, "Vambraces of Bound Spirit",       S.Drop("Hyjal Summit", "Kathris the Haunted"))
 I(278977, "Nightwarden Bindings",            S.Drop("Barrow Deeps", "Sonya Darkhallow"))
+I(278948, "Destructive Bindings",            S.Drop("Barrow Deeps", "Umbrinoth"))
 I(278507, "Dream Prison Shackles",           S.Drop("Hyjal Summit", "Nythus the Dreambound"))
-I(279503, "Talons of the Iron Raven",        S.Drop("Barrow Deeps", nil, "boss not known yet"))
+I(279503, "Talons of the Iron Raven",        S.Drop("Barrow Deeps", "Sonya Darkhallow"))
 I(279493, "Chillhowl's Dominion",            S.Drop("Barrow Deeps", "Chillhowl"))
 I(278239, "Grips of Fading Life",            S.Drop("Hyjal Summit", "Ancient of Decay"))
-I(280209, "Gloves of Stolen Divinity",       S.Unknown("boss not known yet"))
+I(280209, "Gloves of Stolen Divinity",       S.Drop("Hyjal Summit", "The Wild King"))
 I(278537, "Great-Horn Gauntlets",            S.Drop("Hyjal Summit", "Sylvestris Dusksong"))
 I(278303, "Shattering Star Girdle",          S.Drop("Hyjal Summit", "Anara Chillwind"))
 I(278308, "Moonsplitter Cord",               S.Drop("Hyjal Summit", "Anara Chillwind"))
 I(278240, "Rootbound Girdle",                S.Drop("Hyjal Summit", "Ancient of Decay"))
+I(278513, "Belt of Fallen Kingdoms",         S.Drop("Hyjal Summit", "Bandalar"))
 I(279517, "Frost Giant Belt",                S.Trash("Hyjal Summit"))
-I(278965, "Lover's Guile",                   S.Unknown("boss not known yet"))
+I(278965, "Lover's Guile",                   S.Drop("Barrow Deeps", "Ravus and Darlissa"))
 I(278616, "Winterhide Cinch",                S.Drop("Barrow Deeps", "Chillhowl"))
+I(278920, "Talusguard Legplates",            S.Drop("Barrow Deeps", "Amethrax"))
+I(279265, "Azerothium Legplates",            S.Craft("Blacksmithing", "plans drop from Barrow Deeps trash"))
 I(278932, "Undertow Legplates",              S.Drop("Barrow Deeps", "Well of Sorrow"))
 I(278486, "Mortal King Legguards",           S.Drop("Hyjal Summit", "The Wild King"))
 I(278961, "Earthshaker Sabatons",            S.Drop("Barrow Deeps", "Elder Tangleclaw"))
+I(278439, "Monolith Sabatons",               S.Drop("Hyjal Summit", "Gharalis the Abyssal"))
 I(278459, "Direclaw Greaves",                S.Drop("Hyjal Summit", "Lady Starsong (Council of Thorns)"))
 I(278919, "Pulsewalker Boots",               S.Drop("Barrow Deeps", "Amethrax"))
 I(278930, "Stillwater Striders",             S.Drop("Barrow Deeps", "Well of Sorrow"))
 I(278214, "Rootbreaker Boots",               S.Drop("Hyjal Summit", "Bandalar"))
 -- Jewelry & trinkets
 I(278475, "Gorget of Remorse",               S.Drop("Hyjal Summit", "Nythus the Dreambound"))
+I(278538, "Oath of Elune",                   S.Drop("Hyjal Summit", "Anara Chillwind"))
 I(279498, "Locket of Forbidden Love",        S.Drop("Barrow Deeps", "Ravus and Darlissa", "very rare drop"))
 I(18205,  "Eskhandar's Collar",              S.Drop("Onyxia's Lair", "Onyxia"))
+I(278323, "Great Bear's Mark",               S.Drop("Hyjal Summit", "Elder Minderel"))
 I(278933, "Riptide Pendant",                 S.Drop("Barrow Deeps", "Well of Sorrow"))
 I(278271, "Seed of Unreason",                S.Drop("Hyjal Summit", "Ancient of Decay"))
-I(278980, "Hunter's Trophy",                 S.Unknown("boss not known yet"))
+I(278980, "Hunter's Trophy",                 S.Drop("Barrow Deeps", "Sonya Darkhallow"))
 I(278298, "Skywarden Pendant",               S.Drop("Hyjal Summit", "Sylvestris Dusksong"))
 I(18404,  "Onyxia Tooth Pendant",            S.Quest("Victory for the Horde / Victory for the Alliance", "Onyxia's Lair", "hand in the Head of Onyxia"))
 I(278426, "Gloomrunner's Ring",              S.Drop("Hyjal Summit", "Old Gloomlurker"))
 I(278269, "Basaltus' Seal",                  S.Drop("Hyjal Summit", "Time-Lost Battalion"))
 I(278311, "Ring of Last Light",              S.Drop("Hyjal Summit", "Anara Chillwind"))
-I(280212, "Band of Fallen Ambition",         S.Unknown("boss not known yet"))
+I(280212, "Band of Fallen Ambition",         S.Drop("Hyjal Summit", "The Wild King"))
+I(278921, "Ring of Violet Diamonds",         S.Drop("Barrow Deeps", "Amethrax"))
+I(278506, "Ring of Root and Star",           S.Drop("Hyjal Summit", "Council of Thorns"))
+I(275984, "Warden's Signet of Vigilance",    S.Rep("The Watchers", "Exalted", "Barrow Deeps", "Nelanna Keeneye, Winterspring"))
 I(278433, "Loop of Lingering Echoes",        S.Drop("Hyjal Summit", "Gharalis the Abyssal"))
 I(278945, "The Uncertain Circle",            S.Drop("Barrow Deeps", "Del'lynar Songwood"))
 I(275981, "Warden's Signet of Ferocity",     S.Rep("The Watchers", "Exalted", "Barrow Deeps", "Nelanna Keeneye, Winterspring"))
 I(278208, "Seed of Eternity",                S.Drop("Hyjal Summit", "Bandalar"))
+I(280573, "Right Tusk of Umbrinoth",         S.Drop("Barrow Deeps", "Umbrinoth"))
 I(278487, "Wild God's Favor",                S.Drop("Hyjal Summit", "The Wild King"))
 -- Weapons & shields
 I(280207, "Amalgamation Splitter",           S.Drop("Hyjal Summit", "The Wild King"))
 I(18348,  "Quel'Serrar",                     S.Quest("The Forging of Quel'Serrar", "Onyxia's Lair", "starts with Nostro's Compendium, a rare Dire Maul drop"))
 I(17068,  "Deathbringer",                    S.Drop("Onyxia's Lair", "Onyxia"))
+I(18202,  "Eskhandar's Left Claw",          S.Drop("Hyjal Summit", "Bandalar"))
 I(278224, "Yjn'raathma, Sword of the Still Wind", S.Drop("Hyjal Summit", "Tracker Stillwind"))
 I(278217, "Wyr'raendor, the Rotcleaver",     S.Drop("Hyjal Summit", "Ancient of Decay"))
+I(276786, "Quel'Shalla, the Perfect Darkness", S.Quest("The Darkened Glaive", "Barrow Deeps", "starts with Sonya's Darkened Glaive from Sonya Darkhallow"))
+I(278220, "Stormwraith's Talon",             S.Drop("Hyjal Summit", "Sylvestris Dusksong"))
+I(17075,  "Vis'kag the Bloodletter",         S.Drop("Onyxia's Lair", "Onyxia"))
+I(278227, "Dreadmire Hatchet",               S.Drop("Hyjal Summit", "Old Gloomlurker"))
+I(278218, "Rumination",                      S.Drop("Hyjal Summit", "Time-Lost Battalion"))
+I(279259, "Ironwood Blade",                  S.Craft("Blacksmithing", "plans drop from Barrow Deeps trash"))
+I(278658, "Crystalline Rampart",             S.Drop("Barrow Deeps", "Amethrax"))
+I(279262, "Evergreen Shield",                S.Craft("Blacksmithing", "plans drop from Barrow Deeps trash"))
+I(278992, "Barrow Bastion",                  S.Trash("Barrow Deeps"))
+I(278540, "Starlight Throwing Knives",       S.Drop("Hyjal Summit", "Anara Chillwind"))
 I(278478, "Temerabor, Greatsword of Reckoning", S.Drop("Hyjal Summit", "The Wild King"))
-I(278678, "Drazhuul, Harvester of Empires",  S.Unknown("boss not known yet"))
+I(278678, "Drazhuul, Harvester of Empires",  S.Drop("Barrow Deeps", "Umbrinoth"))
 I(278661, "Hexcalibur",                      S.Drop("Barrow Deeps", "Well of Sorrow"))
 I(280206, "Abysswalker Greathammer",         S.Drop("Hyjal Summit", "Gharalis the Abyssal"))
 I(278669, "Blackmaw Chopper",                S.Drop("Barrow Deeps", "Elder Tangleclaw"))
@@ -418,5 +445,15 @@ I(271959, "Theramore Spaulders",             S.Rep("Theramore Expeditionary Forc
 I(272108, "Darkspear Spaulders",             S.Rep("Darkspear Raiders", "Exalted", "Darkspear Islands"), HORDE)
 I(20057,  "Highlander's Plate Spaulders",    S.Rep("The League of Arathor", "Exalted", "Arathi Basin"), ALLY)
 I(20212,  "Defiler's Plate Spaulders",       S.Rep("The Defilers", "Exalted", "Arathi Basin"), HORDE)
+I(272788, "Premier Marshal's Plate Legguards", S.PvP("Rank 12: Premier Emboldened Legs Seal + 2650 Honor + Premier Plate Leggings", "PvP Honor Ranks"), ALLY)
+I(272508, "Premier General's Mortarplate Leggings", S.PvP("Rank 12: Premier Emboldened Legs Seal + 2650 Honor + Premier Mortarplate Legguards", "PvP Honor Ranks"), HORDE)
+I(272792, "Premier Knight-Champion's Plate Boots", S.PvP("Rank 9: Premier Emboldened Feet Seal + 1500 Honor + Premier Plate Boots", "PvP Honor Ranks"), ALLY)
+I(272510, "Premier Centurion's Mortarplate Boots", S.PvP("Rank 9: Premier Emboldened Feet Seal + 1500 Honor + Premier Mortarplate Boots", "PvP Honor Ranks"), HORDE)
+I(272693, "Premier Grand Marshal's Longsword", S.PvP("Rank 14: 10x Darkspear Islands Mark of Honor + 12000 Honor", "PvP Honor Ranks"), ALLY)
+I(272452, "Premier High Warlord's Blade",     S.PvP("Rank 14: 10x Darkspear Islands Mark of Honor + 12000 Honor", "PvP Honor Ranks"), HORDE)
+I(272838, "Premier Grand Marshal's Aegis",    S.PvP("Rank 14: 10x Darkspear Islands Mark of Honor + 12000 Honor", "PvP Honor Ranks"), ALLY)
+I(272591, "Premier High Warlord's Shield Wall", S.PvP("Rank 14: 10x Darkspear Islands Mark of Honor + 10500 Honor", "PvP Honor Ranks"), HORDE)
+I(272841, "Premier Grand Marshal's Bullseye", S.PvP("Rank 14: 10x Darkspear Islands Mark of Honor + 12000 Honor", "PvP Honor Ranks"), ALLY)
+I(272594, "Premier High Warlord's Recurve",   S.PvP("Rank 14: 10x Darkspear Islands Mark of Honor + 12000 Honor", "PvP Honor Ranks"), HORDE)
 I(272604, "Premier High Warlord's Greatsword", S.PvP("20x Alterac Valley Mark of Honor + 22500 Honor", "PvP Honor Ranks"), HORDE)
 I(272851, "Premier Grand Marshal's Claymore", S.PvP("20x Alterac Valley Mark of Honor + 22500 Honor", "PvP Honor Ranks"), ALLY)

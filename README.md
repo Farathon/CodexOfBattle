@@ -11,10 +11,10 @@ Codex of Battle is the warrior's codex. It brings the community's trusted guides
 - **Sections:** tabs on the left of the window switch between **Gear**, **Consumables**, **Enchants**, **Talents** and **Stats** (Rotation and Sims are coming).
 - **Two sources of truth:** switch between the **Wowhead** and **Icy Veins** guides with the logo in the window header. Each guide is shown the way it is written: its own ranks, category tags, gear sets and enchants.
 - **By slot:** every recommended item per gear slot, ranked as the guide ranks it (BiS / Great / Good / … on Wowhead, BiS / Affordable BiS / Budget plus tags like *Balanced* or *Hit* on Icy Veins), with its exact source (boss and dungeon, quest, vendor, reputation, crafting, PvP rank, world drop).
-- **Two gear phases:** **Phase 0 - Pre-BiS** and **Phase 1 - Hyjal Summit** (raid BiS from Hyjal Summit, Onyxia's Lair and Barrow Deeps; Wowhead only so far), one header button each.
+- **Two gear phases:** **Phase 0 - Pre-BiS** and **Phase 1 - Hyjal Summit** (raid BiS from Hyjal Summit, Onyxia's Lair and Barrow Deeps), one header button each.
 - **By activity:** pick a raid, dungeon or activity and see which of your BiS items come from there.
 - **Tier sets:** Tier 1 pieces show the raid token they come from (e.g. Corrupted Helm of the Harbinger from Onyxia) and the token quest; the token's tooltip shows the piece it turns into.
-- **Gear sets:** complete loadouts side by side, with each set's own enchants where the guide lists them (Wowhead Protection: Balanced, Offensive, Defensive raid sets plus Balanced and Budget Pre-BiS; Icy Veins Protection: Balanced, Threat, Survivability, each also in an Affordable version; Arms and Fury: Raid BiS on Wowhead, Pre-raid BiS, plus Affordable on Icy Veins).
+- **Gear sets:** complete loadouts side by side, with each set's own enchants where the guide lists them (Wowhead Protection: Balanced, Offensive, Defensive raid sets plus Balanced and Budget Pre-BiS; Icy Veins Protection: Balanced, Threat, Survivability, each as a Raid, Pre-raid and Affordable set; Arms and Fury: Raid BiS and Pre-raid BiS, plus Affordable on Icy Veins).
 - **Knows what you own:** items are marked Equipped, In bags or In bank; the header shows your current item, recommended enchants and tips.
 - **Faction-aware:** Horde/Alliance counterparts are swapped automatically, items your faction can't get are hidden.
 - **Tooltips:** hover any item to see whether it's BiS for your warrior, for which spec and set.
@@ -60,7 +60,7 @@ Download the latest release zip and extract the `CodexOfBattle` folder into
 
 ## Roadmap
 
-- Icy Veins raid lists once the guide publishes them, and later raid tiers as content releases
+- Later raid tiers as content releases
 - More warrior knowledge from Wowhead, Icy Veins and the warrior class Discord
 
 ## Sources & credits

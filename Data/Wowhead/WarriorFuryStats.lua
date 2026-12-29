@@ -1,9 +1,7 @@
 -- Fury Warrior stat priority.
 -- Source of truth: Wowhead "Fury Warrior Stat Priority & Attributes - WoW: Forever" (Babyhoof),
--- https://www.wowhead.com/forever/guide/classes/warrior/fury/stat-priority-pve-dps  (updated 2026-12-05)
+-- https://www.wowhead.com/forever/guide/classes/warrior/fury/stat-priority-pve-dps  (updated 2026-12-19)
 -- Format: see Data/Wowhead/WarriorProtectionStats.lua.
--- The priority says "Hit Chance until 9%" (the guide's soft hit cap); its Hit Chance section names 8% for special
--- attacks and 6% with 305 weapon skill. Both are kept as the guide words them.
 local _, ns = ...
 
 local I = "Interface\\Icons\\"
@@ -11,8 +9,8 @@ local I = "Interface\\Icons\\"
 ns:AddStats("WARRIOR_FURY", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/fury/stat-priority-pve-dps",
     author = "Babyhoof",
-    updated = "2026-12-05",
-    credit = "Wowhead - Babyhoof - updated 2026-12-05",
+    updated = "2026-12-19",
+    credit = "Wowhead - Babyhoof - updated 2026-12-19",
 
     priorities = {
         {
@@ -21,7 +19,7 @@ ns:AddStats("WARRIOR_FURY", "wowhead", {
                 .. "hit cap, then crit. Stamina gives no DPS but keeps you alive through mechanics.",
             stats = {
                 { "weaponskill", "Weapon Skill until 305", cap = 305 },
-                { "hit", "Hit Chance until 9%", cap = 9 },
+                { "hit", "Hit Chance until 8%", cap = 8 },
                 { "expertise", "Expertise" },
                 { "crit", "Critical Strike Chance" },
                 { "strength", "Strength" },
@@ -33,9 +31,8 @@ ns:AddStats("WARRIOR_FURY", "wowhead", {
 
     caps = {
         { "weaponskill", 305, "Weapon skill 305 (+5)", note = "Lowers the hit cap from 8% to 6% and cuts glancing blows." },
-        { "hit", 9, "Soft hit cap", note = "The guide's priority target: your abilities can no longer miss." },
-        { "hit", 8, "Special attack hit cap", info = true,
-          note = "Level 63 boss, 6% with 305 weapon skill. Dual-wield auto attacks miss 27% of the time; Furious "
+        { "hit", 8, "Special attack hit cap",
+          note = "Level 63 boss, 6% with 305 weapon skill: your abilities can no longer miss. Dual-wield auto attacks miss 27% of the time; Furious "
             .. "Precision gives the off hand 10% hit." },
     },
 
@@ -43,7 +40,7 @@ ns:AddStats("WARRIOR_FURY", "wowhead", {
         { "strength", "1 Strength", "2 Attack Power" },
         { "agility", "20 Agility", "1% Crit and 1% Dodge" },
         { "agility", "1 Agility", "2 Armor" },
-        { "stamina", "1 Stamina", "15 Health (16.5 for Tauren)" },
+        { "stamina", "1 Stamina", "15 Health (15.75 for Tauren)" },
         { "weaponskill", "1 Weapon Skill", "-0.04% target dodge" },
     },
 

@@ -1,6 +1,6 @@
 -- Arms Warrior stat priority.
 -- Source of truth: Wowhead "Arms Warrior Stat Priority & Attributes - WoW: Forever" (shoop),
--- https://www.wowhead.com/forever/guide/classes/warrior/arms/stat-priority-pve-dps  (updated 2026-11-04)
+-- https://www.wowhead.com/forever/guide/classes/warrior/arms/stat-priority-pve-dps  (updated 2026-12-13)
 -- Format: see Data/Wowhead/WarriorProtectionStats.lua.
 local _, ns = ...
 
@@ -9,10 +9,8 @@ local I = "Interface\\Icons\\"
 ns:AddStats("WARRIOR_ARMS", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/arms/stat-priority-pve-dps",
     author = "shoop",
-    updated = "2026-11-04",
-    credit = "Wowhead - shoop - updated 2026-11-04",
-
-    note = "Speculative for level 60: the beta was capped at level 30, so this order is untested at endgame.",
+    updated = "2026-12-13",
+    credit = "Wowhead - shoop - updated 2026-12-13",
 
     priorities = {
         {
@@ -48,7 +46,8 @@ ns:AddStats("WARRIOR_ARMS", "wowhead", {
     about = {
         hit = "The biggest priority until 8%: misses cost the most. Past 8% it still trims auto-attack misses.",
         expertise = "New in Forever: lowers the enemy's chance to dodge or parry. 6.5% is your second priority.",
-        crit = "Impale raises crit damage to 220%, and weapon crits give double rage: crit is very valuable for Arms.",
+        crit = "Impale raises crit damage to 220%, and weapon crits give double rage: crit is very valuable for Arms. "
+            .. "There is a crit cap, and it rises with your Hit.",
         strength = "2 melee Attack Power per point.",
         agility = "No Attack Power for warriors: crit, dodge and armor only.",
         haste = "One of the poorer stats for Arms: weaker than the same amount of crit.",

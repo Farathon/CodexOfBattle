@@ -1,16 +1,15 @@
 -- Fury Warrior consumables.
 -- Source of truth: Wowhead "Fury Warrior Enchants & Consumables - WoW: Forever" (Babyhoof),
--- https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps  (updated 2026-12-08)
+-- https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps  (updated 2026-12-25)
 -- The guide gives one short "Best" table (type -> item), no importance ratings: every entry is its pick
 -- and starts out on the Raid Checklist. Field reference: Data/Wowhead/WarriorProtectionConsumables.lua.
--- The guide links Dense Weightstone's recipe (spell 16640); the item 12643 is used.
 local _, ns = ...
 
 ns:AddConsumables("WARRIOR_FURY", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps",
     author = "Babyhoof",
-    updated = "2026-12-08",
-    credit = "Wowhead - Babyhoof - updated 2026-12-08",
+    updated = "2026-12-25",
+    credit = "Wowhead - Babyhoof - updated 2026-12-25",
 
     groups = {
         {
@@ -19,15 +18,14 @@ ns:AddConsumables("WARRIOR_FURY", "wowhead", {
             cats = {
                 { key = "best", label = "Best Consumables", limit = "One per type",
                   items = {
-                    { 13510, "Flask of the Titans", "pick", type = "Flask" },
+                    { 274274, "Flask of Natural Aggression", "pick", type = "Flask", note = "+30 Stamina; +2% crit in Hyjal and the Barrow Deeps" },
                     { 12451, "Juju Power", "pick", type = "Strength Increase" },
                     { 13452, "Elixir of the Mongoose", "pick", type = "Agility / Critical Strike" },
                     { 12460, "Juju Might", "pick", type = "Attack Power" },
                     { 250329, "Elixir of the Phalanx", "pick", type = "Health / Armor" },
                     { 8410, "R.O.I.D.S.", "pick", type = "Blasted Lands (unique)" },
                     { 13442, "Mighty Rage Potion", "pick", type = "Combat Potion" },
-                    { 12404, "Dense Sharpening Stone", "pick", type = "Weapon Buff", note = "Edged weapons" },
-                    { 12643, "Dense Weightstone", "pick", type = "Weapon Buff", note = "Blunt weapons" },
+                    { 18262, "Elemental Sharpening Stone", "pick", type = "Weapon Buff", note = "+2% crit for 30 min" },
                     { 20452, "Smoked Desert Dumplings", "pick", type = "Food", note = "Any one of the three" },
                     { 250071, "Steaming Stag Steak", "pick", type = "Food", note = "Any one of the three" },
                     { 250070, "Bear Bruscitti", "pick", type = "Food", note = "Any one of the three" },

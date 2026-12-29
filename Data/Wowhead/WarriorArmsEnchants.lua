@@ -1,6 +1,6 @@
 -- Arms Warrior enchants.
 -- Source of truth: Wowhead "Arms Warrior Enchants & Consumables Guide - WoW: Forever" (shoop),
--- https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps  (updated 2026-12-07)
+-- https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps  (updated 2026-12-13)
 -- The consumable half of that page lives in WarriorArmsConsumables.lua. Field reference:
 -- Data/Wowhead/WarriorProtectionEnchants.lua. Effects are short summaries of the in-game tooltips; where the
 -- guide's leveling table disagrees with the tooltip (Necklace - Strength "+6 Spell Power", Chest - Minor Stats
@@ -10,8 +10,8 @@ local _, ns = ...
 ns:AddEnchants("WARRIOR_ARMS", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps",
     author = "shoop",
-    updated = "2026-12-07",
-    credit = "Wowhead - shoop - updated 2026-12-07",
+    updated = "2026-12-13",
+    credit = "Wowhead - shoop - updated 2026-12-13",
 
     groups = {
         -------------------------------------------------------------------
@@ -107,6 +107,7 @@ ns:AddEnchants("WARRIOR_ARMS", "wowhead", {
                     { 20010, "Enchant Bracer - Superior Strength", "level", spell = true, type = "Bracers", label = "Enchanting 295", effect = "+9 Strength" },
                     { 13637, "Enchant Boots - Lesser Agility", "level", spell = true, type = "Boots", label = "Enchanting 140", effect = "+4 Agility" },
                     { 13890, "Enchant Boots - Minor Speed", "level", spell = true, type = "Boots", label = "Enchanting 225", effect = "+4% movement speed" },
+                    { 1328948, "Enchant Boots - Speed", "level", spell = true, type = "Boots", label = "Enchanting 280", effect = "+8% movement speed" },
                   } },
             },
         },

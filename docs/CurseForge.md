@@ -25,13 +25,13 @@ Pick a slot (Head, Shoulders, Two-Hand, Shield…) and see every recommended ite
 Heading into Hyjal Summit, Blackrock Depths or Alterac Valley? Pick the raid, dungeon or activity and instantly see which of your BiS items come from there.
 
 ### Raid gear and tier tokens
-Two buttons in the header switch between **Phase 0 - Pre-BiS** and **Phase 1 - Hyjal Summit**: the raid BiS for Protection, Arms and Fury from Hyjal Summit, Onyxia's Lair and Barrow Deeps (from Wowhead; Icy Veins has no raid lists yet). Tier 1 pieces never drop themselves, so the codex shows the token they come from (e.g. Corrupted Helm of the Harbinger from Onyxia) and the dungeon items the token quest asks for. Hover a token and you see which piece it turns into.
+Two buttons in the header switch between **Phase 0 - Pre-BiS** and **Phase 1 - Hyjal Summit**: the raid BiS for Protection, Arms and Fury from Hyjal Summit, Onyxia's Lair and Barrow Deeps, from both Wowhead and Icy Veins. Tier 1 pieces never drop themselves, so the codex shows the token they come from (e.g. Corrupted Helm of the Harbinger from Onyxia) and the dungeon items the token quest asks for. Hover a token and you see which piece it turns into.
 
 ### Gear sets
 Complete, ready-to-follow loadouts, side by side, with each set's enchants where the guide lists them:
 - **Protection (Wowhead):** Balanced, Offensive and Defensive for the raid; Balanced and Budget Pre-BiS.
-- **Protection (Icy Veins):** Balanced, Threat and Survivability, each in a Pre-raid and an Affordable version.
-- **Arms and Fury:** Raid BiS (Wowhead) and Pre-raid BiS (plus Affordable on Icy Veins).
+- **Protection (Icy Veins):** Balanced, Threat and Survivability, each in a Raid, a Pre-raid and an Affordable version.
+- **Arms and Fury:** Raid BiS and Pre-raid BiS (plus Affordable on Icy Veins).
 
 ### Knows what you own
 Every item is marked **Equipped**, **In bags** or **In bank**, so you can see at a glance what's still missing. The header shows what you're wearing in that slot, plus recommended enchants and tips.
@@ -111,7 +111,7 @@ There is no combat processing and no background scanning. Item data is loaded on
 
 ## Roadmap
 
-- Icy Veins raid lists once the guide publishes them, and later raid tiers as content releases
+- Later raid tiers as content releases
 - Rotation for each spec
 - More warrior knowledge gathered from Wowhead, Icy Veins and the warrior class Discord
 

@@ -1,6 +1,6 @@
 -- Arms Warrior consumables.
 -- Source of truth: Wowhead "Arms Warrior Enchants & Consumables Guide - WoW: Forever" (shoop),
--- https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps  (updated 2026-12-07)
+-- https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps  (updated 2026-12-13)
 -- The enchant half of that page lives in WarriorArmsEnchants.lua. Field reference:
 -- Data/Wowhead/WarriorProtectionConsumables.lua (same table layout as the Protection page; importance colours
 -- high / mid / minor are this page's own).
@@ -10,8 +10,8 @@ local _, ns = ...
 ns:AddConsumables("WARRIOR_ARMS", "wowhead", {
     url = "https://www.wowhead.com/forever/guide/classes/warrior/arms/enchants-consumables-pve-dps",
     author = "shoop",
-    updated = "2026-12-07",
-    credit = "Wowhead - shoop - updated 2026-12-07",
+    updated = "2026-12-13",
+    credit = "Wowhead - shoop - updated 2026-12-13",
 
     groups = {
         -------------------------------------------------------------------
@@ -40,8 +40,8 @@ ns:AddConsumables("WARRIOR_ARMS", "wowhead", {
                     { 13510, "Flask of the Titans", "minor", type = "Health" },
                   } },
                 { key = "elixir", label = "Elixirs & Juju", limit = "Limit: 1 per buff type",
-                  info = "Juju Power overrides Elixir of Greater Strength. Crit from Elixir of the Grizzly "
-                      .. "and Elixir of the Mongoose does not stack.",
+                  info = "One elixir per stat: two for the same stat do not add up, and neither do two crit effects "
+                      .. "(Grizzly and Mongoose). Juju Power overrides Elixir of Greater Strength.",
                   items = {
                     { 12451, "Juju Power", "high", type = "Strength" },
                     { 9206, "Elixir of Greater Strength", "alt", type = "Strength" },
@@ -173,12 +173,12 @@ ns:AddConsumables("WARRIOR_ARMS", "wowhead", {
                     { 250942, "Superior Frenzy Potion", "level", type = "Combat Potion", level = 45, effect = "+56 Attack Power" },
                     { 13442, "Mighty Rage Potion", "level", type = "Combat Potion", level = 46, effect = "+45-75 Rage and +60 Strength" },
                     { 250943, "Major Frenzy Potion", "level", type = "Combat Potion", level = 55, effect = "+80 Attack Power" },
-                    { 118, "Minor Healing Potion", "level", type = "Health Potion", level = 1, effect = "80 health" },
-                    { 858, "Lesser Healing Potion", "level", type = "Health Potion", level = 3, effect = "160 health" },
-                    { 929, "Healing Potion", "level", type = "Health Potion", level = 12, effect = "320 health" },
-                    { 1710, "Greater Healing Potion", "level", type = "Health Potion", level = 21, effect = "520 health" },
-                    { 3928, "Superior Healing Potion", "level", type = "Health Potion", level = 35, effect = "800 health" },
-                    { 13446, "Major Healing Potion", "level", type = "Health Potion", level = 45, effect = "1400 health" },
+                    { 118, "Minor Healing Potion", "level", type = "Health Potion", level = 1, effect = "88-113 health" },
+                    { 858, "Lesser Healing Potion", "level", type = "Health Potion", level = 3, effect = "175-225 health" },
+                    { 929, "Healing Potion", "level", type = "Health Potion", level = 12, effect = "350-450 health" },
+                    { 1710, "Greater Healing Potion", "level", type = "Health Potion", level = 21, effect = "569-731 health" },
+                    { 3928, "Superior Healing Potion", "level", type = "Health Potion", level = 35, effect = "875-1125 health" },
+                    { 13446, "Major Healing Potion", "level", type = "Health Potion", level = 45, effect = "1313-2188 health" },
                   } },
                 { key = "lvlfood", label = "Food", limit = "Weakest to strongest",
                   items = {
